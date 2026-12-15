@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\SolimaMails;
 use App\Mail\VolunteerApplicationReceivedMail;
 use App\Models\VolunteerApplication;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,8 @@ class VolunteerApplicationController extends Controller
             'status' => ['required', 'in:received,reviewing,accepted,rejected'],
         ]);
 
+        $previous = $application->status;
+
         DB::transaction(function () use ($data, $application) {
             $application->status = $data['status'];
             $application->save();
@@ -84,6 +87,13 @@ class VolunteerApplicationController extends Controller
                 $application->user->save();
             }
         });
+
+        // Décision partenaire : un seul e-mail, uniquement quand le statut change vraiment.
+        if ($application->type === 'partner' && $previous !== $data['status'] && in_array($data['status'], ['accepted', 'rejected'], true)) {
+            Mail::to($application->email)->queue($data['status'] === 'accepted'
+                ? SolimaMails::partnerAccepted($application)
+                : SolimaMails::partnerRejected($application));
+        }
 
         return response()->json(
             $application->fresh()->load('user:id,name,email,is_active')

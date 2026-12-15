@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { apiFetch, dashboardPathForRoles, errorMessage, saveAuth, type AuthUser } from "@/lib/api";
+import { PASSWORD_CHANGE_PATH, apiFetch, dashboardPathForRoles, errorMessage, saveAuth, type AuthUser } from "@/lib/api";
 import { Icon } from "@/components/icons";
 
 export default function LoginPage() {
@@ -31,7 +30,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password, device_name: "solima-pwa" }),
       });
       saveAuth(res.token, res.user);
-      router.push(dashboardPathForRoles(res.user.roles));
+      router.push(res.user.must_change_password ? PASSWORD_CHANGE_PATH : dashboardPathForRoles(res.user.roles));
     } catch (err) {
       setError(errorMessage(err, "Connexion impossible."));
     } finally {
@@ -56,15 +55,6 @@ export default function LoginPage() {
         <div className="flex flex-col justify-center p-7 sm:p-10">
           <h1 className="text-2xl font-extrabold text-solima-ink sm:text-3xl">Connexion à votre espace</h1>
           <p className="mt-1.5 text-sm text-gray-600">Accédez à votre tableau de bord SOLIMA</p>
-
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <span className="flex items-center justify-center gap-2 rounded-xl bg-solima-red px-4 py-3 text-sm font-bold text-white shadow-sm">
-              <Icon name="user" className="h-4 w-4" /> Connexion
-            </span>
-            <Link href="/partenaires/inscription" className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-bold text-solima-ink hover:bg-gray-50">
-              <Icon name="plus" className="h-4 w-4" /> Inscription
-            </Link>
-          </div>
 
           {error && (
             <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-solima-red">
@@ -91,7 +81,8 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-8 border-t border-gray-100 pt-5 text-center text-sm text-gray-500">Solidarité • Santé • Espoir</p>
+          <p className="mt-6 text-center text-xs text-gray-500">Les comptes sont créés par l’administration de SOLIMA.</p>
+          <p className="mt-6 border-t border-gray-100 pt-5 text-center text-sm text-gray-500">Solidarité • Santé • Espoir</p>
         </div>
       </div>
     </div>

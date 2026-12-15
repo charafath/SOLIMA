@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ApiError, apiFetch, errorMessage } from "@/lib/api";
+import { ApiError, apiFetch, errorMessage, refreshPublicSite } from "@/lib/api";
 import type { ActionMediaItem, MediaKind } from "../types/media";
 
 interface MediaPublishFormProps {
@@ -70,6 +70,7 @@ export default function MediaPublishForm({ onCreated }: MediaPublishFormProps) {
       });
 
       setStatusMessage("Publication ajoutée avec succès.");
+      void refreshPublicSite();
       setTitle("");
       setExcerpt("");
       setLocation("");

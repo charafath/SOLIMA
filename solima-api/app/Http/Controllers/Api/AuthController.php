@@ -31,24 +31,43 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'roles' => $user->getRoleNames()->values(),
-            ],
+            'user' => $this->userPayload($user),
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
+        return response()->json($this->userPayload($request->user()));
+    }
+
+    /** Remplace le mot de passe (obligatoire à la première connexion d'un compte créé par l'administration). */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string', 'current_password:sanctum'],
+            'password' => ['required', 'string', 'min:12', 'confirmed', 'different:current_password'],
+        ], [
+            'current_password.current_password' => 'Le mot de passe actuel est incorrect.',
+            'password.different' => 'Le nouveau mot de passe doit être différent du mot de passe temporaire.',
+        ]);
+
         $user = $request->user();
-        return response()->json([
+        $user->forceFill(['password' => $data['password'], 'must_change_password' => false])->save();
+        // Les autres sessions ouvertes avec l'ancien mot de passe sont fermées.
+        $user->tokens()->where('id', '!=', $user->currentAccessToken()?->id)->delete();
+
+        return response()->json(['message' => 'Mot de passe mis à jour.', 'user' => $this->userPayload($user)]);
+    }
+
+    private function userPayload(User $user): array
+    {
+        return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'roles' => $user->getRoleNames()->values(),
-        ]);
+            'must_change_password' => (bool) $user->must_change_password,
+        ];
     }
 
     public function logout(Request $request): JsonResponse

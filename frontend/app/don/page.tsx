@@ -26,7 +26,7 @@ const WAYS: Way[] = [
     id: "don-materiel", title: "Don matériel", tagline: "Équipez nos équipes sur le terrain.", icon: "briefcase-medical",
     image: "/images/action-reeducation.jpg", alt: "Séance de rééducation aux barres parallèles",
     points: ["Équipements médicaux et de rééducation", "Trousses de soins et consommables", "Aides techniques : béquilles, attelles"],
-    cta: { label: "Proposer un don matériel", href: "/partenaires/inscription" },
+    cta: { label: "Proposer un don matériel", href: "/devenir-partenaire" },
   },
   {
     id: "don-temps", title: "Don de temps", tagline: "Rejoignez notre équipe de bénévoles engagés.", icon: "users",

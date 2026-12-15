@@ -8,6 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Mail\SolimaMails;
+use Illuminate\Support\Facades\Mail;
 use Spatie\Permission\Models\Role;
 
 class PartnerApplicationController extends Controller
@@ -66,6 +68,11 @@ class PartnerApplicationController extends Controller
                 'status' => 'received',
             ]);
         });
+
+        Mail::to($application->email)->queue(SolimaMails::partnerReceived($application));
+        foreach (SolimaMails::adminRecipients() as $admin) {
+            Mail::to($admin)->queue(SolimaMails::partnerAdminAlert($application));
+        }
 
         return response()->json([
             'id' => $application->id,

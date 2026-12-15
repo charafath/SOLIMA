@@ -15,6 +15,7 @@ import {
   getStoredUser,
   getToken,
   hasAnyRole,
+  refreshPublicSite,
   type AuthUser,
 } from "@/lib/api";
 import { db, newClientId, type PendingMovement } from "@/lib/offline-db";
@@ -291,6 +292,7 @@ export default function TerrainDashboardPage() {
     try {
       await apiFetch(`/media-posts/${item.id}`, { method: "DELETE" });
       setMediaItems((prev) => prev.filter((m) => m.id !== item.id));
+      void refreshPublicSite();
       setSyncMessage("Publication supprimée.");
     } catch (err) {
       setSyncMessage(errorMessage(err, "Suppression impossible."));

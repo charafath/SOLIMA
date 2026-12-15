@@ -17,7 +17,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $roles = $user->getRoleNames()->values();
         $isFinance = $user->hasAnyRole(['administrateur', 'Super-Admin', 'tresoriere', 'directeur_general']);
-        $isAdmin = $user->hasAnyRole(['administrateur', 'Super-Admin']);
+        $isAdmin = $user->hasAnyRole(['administrateur', 'Super-Admin', 'directeur_general']); // examen des candidatures
 
         return response()->json([
             'user' => [

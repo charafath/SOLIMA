@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Mail\SolimaMails;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -33,7 +35,25 @@ class NewsPost extends Model
         'gallery_urls' => 'array',
         'is_published' => 'boolean',
         'published_at' => 'datetime',
+        'newsletter_sent_at' => 'datetime',
     ];
+
+    /** Dès qu'une actualité est publiée (création ou republication), elle part une seule fois aux abonnés confirmés. */
+    protected static function booted(): void
+    {
+        static::saved(function (NewsPost $post) {
+            if (! $post->is_published || $post->newsletter_sent_at) {
+                return;
+            }
+            $post->newsletter_sent_at = now();
+            $post->saveQuietly();
+            NewsletterSubscriber::active()->chunkById(200, function ($subscribers) use ($post) {
+                foreach ($subscribers as $subscriber) {
+                    Mail::to($subscriber->email)->queue(SolimaMails::newsPublished($post, $subscriber));
+                }
+            });
+        });
+    }
 
     public function scopePublished(Builder $query): Builder
     {

@@ -37,6 +37,17 @@ return [
         'webhook_secret' => env('KKIAPAY_WEBHOOK_SECRET'),
     ],
 
+    'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+    ],
+
+    // Adresses de SOLIMA : notifications internes et destinataire unique des e-mails hors production.
+    'solima' => [
+        'admin_email' => env('SOLIMA_ADMIN_NOTIFY_EMAIL'),
+        'mail_test_recipient' => env('MAIL_TEST_RECIPIENT'),
+        'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Icon } from "@/components/icons";
+import PageHero from "@/components/PageHero";
+import { Icon, type IconName } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Contact & FAQ" };
 
@@ -29,36 +29,53 @@ const FAQ = [
   },
 ];
 
+const CARDS: { icon: IconName; title: string; text: string; href: string; cta: string }[] = [
+  { icon: "mail", title: "Nous écrire", text: "Question ou partenariat", href: `mailto:${EMAIL}`, cta: EMAIL },
+  { icon: "heart", title: "Faire un don", text: "Carte ou Mobile Money", href: "/don", cta: "Soutenir SOLIMA" },
+  { icon: "users", title: "Devenir bénévole", text: "Santé, logistique, matériel", href: "/benevoles", cta: "Déposer ma candidature" },
+];
+
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-display text-3xl font-extrabold text-solima-ink">Contact</h1>
-      <p className="mt-3 text-slate-700">Une question, une proposition de partenariat ? Écrivez-nous, nous vous répondons rapidement.</p>
+    <div className="bg-solima-pearl">
+      <PageHero
+        eyebrow="Contact & FAQ"
+        title={<>Parlons de votre <span className="text-red-400">projet solidaire</span></>}
+        text="Une question, une proposition ? Nous répondons rapidement."
+        image="/images/hero-3.jpg"
+      />
 
-      <a
-        href={`mailto:${EMAIL}`}
-        className="mt-6 inline-flex items-center gap-2 rounded-full bg-solima-red px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-solima-redDark"
-      >
-        <Icon name="arrow-right" className="h-4 w-4" /> {EMAIL}
-      </a>
+      <section className="relative z-10 mx-auto -mt-8 grid max-w-5xl gap-4 px-4 sm:grid-cols-3">
+        {CARDS.map((c) => (
+          <a key={c.title} href={c.href} className="group flex flex-col rounded-2xl bg-white p-6 shadow-card ring-1 ring-slate-200/70 transition hover:-translate-y-1 hover:shadow-soft">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-solima-red text-white shadow-soft"><Icon name={c.icon} className="h-6 w-6" /></span>
+            <span className="mt-4 font-bold text-solima-ink">{c.title}</span>
+            <span className="text-sm text-slate-500">{c.text}</span>
+            <span className="mt-4 flex items-center gap-1.5 break-all text-sm font-semibold text-solima-red">
+              {c.cta} <Icon name="arrow-right" className="h-4 w-4 shrink-0 transition group-hover:translate-x-0.5" />
+            </span>
+          </a>
+        ))}
+      </section>
 
-      <section id="faq" className="mt-14 scroll-mt-24">
-        <h2 className="font-display text-2xl font-extrabold text-solima-ink">Questions fréquentes</h2>
-        <div className="mt-5 space-y-3">
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-14">
+        <div className="text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-red-50 text-solima-red"><Icon name="bulb" className="h-6 w-6" /></span>
+          <h2 className="mt-3 font-display text-2xl font-extrabold text-solima-ink sm:text-3xl">Questions fréquentes</h2>
+        </div>
+        <div className="mt-8 space-y-3">
           {FAQ.map((f) => (
-            <details key={f.q} className="group rounded-2xl border border-slate-200 bg-white p-4 open:shadow-card">
+            <details key={f.q} className="group rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200/70">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-solima-ink">
                 {f.q}
-                <Icon name="chevron-down" className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-solima-pearl transition group-open:rotate-180 group-open:bg-solima-red group-open:text-white">
+                  <Icon name="chevron-down" className="h-4 w-4" />
+                </span>
               </summary>
               <p className="mt-3 text-sm leading-relaxed text-slate-700">{f.a}</p>
             </details>
           ))}
         </div>
-        <p className="mt-8 text-sm text-slate-600">
-          <Link href="/don" className="font-semibold text-solima-red underline">Faire un don</Link> ·{" "}
-          <Link href="/benevoles" className="font-semibold text-solima-red underline">Devenir bénévole</Link>
-        </p>
       </section>
     </div>
   );

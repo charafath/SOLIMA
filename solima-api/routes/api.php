@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\VolunteerApplicationController;
+use App\Http\Controllers\Api\NewsletterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/public/counters', [PublicContentController::class, 'counters']);
@@ -27,6 +28,11 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('/donations/pledge', [DonationController::class, 'pledge']);
     Route::post('/volunteer-applications', [VolunteerApplicationController::class, 'store']);
 
+    // Actualités par e-mail : inscription (double opt-in), confirmation, désinscription en un clic.
+    Route::post('/public/newsletter', [NewsletterController::class, 'subscribe']);
+    Route::post('/public/newsletter/confirm', [NewsletterController::class, 'confirm']);
+    Route::post('/public/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribe']);
+
     // Inscription publique des partenaires
     Route::post('/partner-applications', [PartnerApplicationController::class, 'store']);
 });
@@ -38,6 +44,7 @@ Route::post('/webhooks/{provider}', [PaymentWebhookController::class, 'handle'])
 
 Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:10,1');
     Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
     Route::post('/admin/users', [AdminUserController::class, 'store'])
         ->middleware('role:Super-Admin|administrateur');
@@ -76,17 +83,17 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
         ->middleware('role:Super-Admin|Coordinateur Mission');
 
     Route::get('/volunteer-applications', [VolunteerApplicationController::class, 'index'])
-        ->middleware('role:Super-Admin|Coordinateur Mission');
-    Route::patch('/volunteer-applications/{application}/status', [VolunteerApplicationController::class, 'updateStatus'])
         ->middleware('role:Super-Admin|Coordinateur Mission|administrateur');
+    Route::patch('/volunteer-applications/{application}/status', [VolunteerApplicationController::class, 'updateStatus'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|administrateur|directeur_general');
     Route::get('/volunteer-applications/{application}/documents/{type}', [VolunteerApplicationController::class, 'document'])
-        ->middleware('role:Super-Admin|Coordinateur Mission');
+        ->middleware('role:Super-Admin|Coordinateur Mission|administrateur');
     Route::delete('/volunteer-applications/{application}', [VolunteerApplicationController::class, 'destroy'])
         ->middleware('role:Super-Admin');
 
     // Gestion des demandes partenaires
     Route::get('/partner-applications', [PartnerApplicationController::class, 'index'])
-        ->middleware('role:Super-Admin|administrateur');
+        ->middleware('role:Super-Admin|administrateur|directeur_general');
     
     Route::get('/donations', [DonationController::class, 'index'])
         ->middleware('role:Super-Admin|Coordinateur Mission|administrateur|tresoriere');
@@ -94,9 +101,9 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
         ->middleware('role:Super-Admin|administrateur|tresoriere');
 
     Route::get('/reports/csv/{type}', [ReportController::class, 'exportCsv'])
-        ->middleware('role:Super-Admin|Coordinateur Mission|Logisticien');
+        ->middleware('role:Super-Admin|Coordinateur Mission|Logisticien|administrateur|tresoriere');
     Route::get('/reports/pdf/summary', [ReportController::class, 'exportPdfSummary'])
-        ->middleware('role:Super-Admin|Coordinateur Mission');
+        ->middleware('role:Super-Admin|Coordinateur Mission|administrateur');
 });
 
 // Module médias (photos, galeries, vidéos)

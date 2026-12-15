@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- les visuels viennent du disque média (S3/R2), domaine variable : <img> volontaire */
 import React, { useEffect, useState } from "react";
 import type { ActionMediaItem } from "../types/media";
+import { getEmbedVideoUrl } from "@/lib/video";
 
 interface ActionMediaFeedProps {
   items: ActionMediaItem[];
@@ -16,32 +17,8 @@ interface ActionMediaFeedProps {
   emptyMessage?: string;
   /** Si fourni, affiche un bouton « Supprimer » sur chaque carte (réservé à la coordination). */
   onDelete?: (item: ActionMediaItem) => void;
-}
-
-export function getEmbedVideoUrl(url?: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^(www|m)\./, "");
-    if (host === "youtube.com" || host === "youtube-nocookie.com") {
-      const parts = parsed.pathname.split("/").filter(Boolean);
-      const id =
-        parsed.searchParams.get("v") ??
-        (["shorts", "embed", "live"].includes(parts[0] ?? "") ? parts[1] : null);
-      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
-    }
-    if (host === "youtu.be") {
-      const id = parsed.pathname.split("/").filter(Boolean)[0];
-      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
-    }
-    if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const id = parsed.pathname.split("/").filter(Boolean).find((p) => /^\d+$/.test(p));
-      return id ? `https://player.vimeo.com/video/${id}` : null;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  /** Emplacements réservés : la grille garde cette taille, les cases sans publication restent blanches (aucun texte). */
+  slots?: number;
 }
 
 export default function ActionMediaFeed({
@@ -52,6 +29,7 @@ export default function ActionMediaFeed({
   subtitle = "Aperçu visuel rapide du terrain",
   emptyMessage = "Aucune photo ou vidéo publiée dans cette catégorie pour le moment.",
   onDelete,
+  slots,
 }: ActionMediaFeedProps) {
   const [filter, setFilter] = useState<"all" | "image" | "gallery" | "video">("all");
   const [activeGallery, setActiveGallery] = useState<ActionMediaItem | null>(null);
@@ -99,7 +77,7 @@ export default function ActionMediaFeed({
               onClick={() => setFilter(key)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 filter === key
-                  ? "bg-emerald-700 text-white"
+                  ? "bg-solima-ink text-white"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
@@ -109,7 +87,7 @@ export default function ActionMediaFeed({
         </div>}
       </div>
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && !slots ? (
         <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
           {emptyMessage}
         </div>
@@ -131,7 +109,7 @@ export default function ActionMediaFeed({
             return (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+                className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="relative aspect-video w-full bg-slate-900">
                   {item.media_type === "video" && embedUrl ? (
@@ -186,7 +164,7 @@ export default function ActionMediaFeed({
                   )}
                 </div>
 
-                <div className="p-4">
+                <div className="min-h-[7.5rem] flex-1 p-4">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
                       {item.media_type === "video"
@@ -250,6 +228,12 @@ export default function ActionMediaFeed({
               </article>
             );
           })}
+          {Array.from({ length: Math.max(0, (slots ?? 0) - filtered.length) }, (_, i) => (
+            <div key={`slot-${i}`} aria-hidden="true" className="flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white">
+              <div className="aspect-video w-full" />
+              <div className="min-h-[7.5rem] flex-1" />
+            </div>
+          ))}
         </div>
       )}
 

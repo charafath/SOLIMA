@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { API_URL } from "@/lib/api";
+import PageHero from "@/components/PageHero";
+import { Icon } from "@/components/icons";
 
 const PROFESSIONS = [
   "Médecin généraliste",
@@ -87,20 +89,21 @@ export default function BenevolesPage() {
 
   return (
     <div className="bg-solima-pearl">
-      <section className="border-b border-gray-200 bg-white">
-        <div className="mx-auto max-w-4xl px-4 py-14">
-          <span className="inline-block rounded-full bg-red-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-solima-red">
-            Recrutement &amp; Partenariats
-          </span>
-          <h1 className="mt-3 text-3xl font-extrabold text-solima-ink md:text-4xl">
-            Rejoindre les missions SOLIMA
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-gray-600">
-            Professionnels de santé bénévoles ou partenaires matériels : déposez votre dossier en 3
-            étapes simples et sécurisées.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Recrutement & partenariats"
+        title={<>Rejoindre les missions <span className="text-red-400">SOLIMA</span></>}
+        text="Professionnels de santé ou partenaires matériels : votre dossier en 3 étapes."
+        image="/images/action-reeducation.jpg"
+        chips={[{ icon: "stethoscope", label: "Médecins & infirmiers" }, { icon: "accessibility", label: "Kinésithérapeutes" }, { icon: "package", label: "Partenaires matériels" }]}
+      />
+      <ul className="relative z-10 mx-auto -mt-8 grid max-w-4xl gap-3 px-4 sm:grid-cols-3">
+        {([["pin", "Missions au Bénin", "Parakou et le Borgou"], ["users", "Une équipe soudée", "France et Bénin"], ["shield", "Dossier sécurisé", "Données protégées (RGPD)"]] as const).map(([icon, title, text]) => (
+          <li key={title} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-200/70">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-red-50 text-solima-red"><Icon name={icon} className="h-5 w-5" /></span>
+            <span><span className="block text-sm font-bold text-solima-ink">{title}</span><span className="block text-xs text-slate-500">{text}</span></span>
+          </li>
+        ))}
+      </ul>
 
       <section className="mx-auto max-w-4xl px-4 py-12">
         {submittedId ? (
@@ -151,7 +154,7 @@ export default function BenevolesPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {step === 1 && (
                 <div className="space-y-5">
-                  <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">Vous souhaitez représenter une organisation partenaire ? <a href="/partenaires/inscription" className="font-bold underline">Utilisez le formulaire partenaire dédié.</a></p>
+                  <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">Vous souhaitez représenter une organisation partenaire ? <a href="/devenir-partenaire" className="font-bold underline">Utilisez le formulaire partenaire dédié.</a></p>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>

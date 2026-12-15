@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "../icons";
-import { getEmbedVideoUrl } from "../ActionMediaFeed";
+import { getEmbedVideoUrl } from "@/lib/video";
 
 type Slide = {
   image: string;

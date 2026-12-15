@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "./icons";
+import NewsletterForm from "./NewsletterForm";
 
 // Les liens réseaux sociaux se configurent par variables d'environnement : un réseau non renseigné n'est pas affiché.
 const SOCIALS: { name: IconName; label: string; href?: string }[] = [
@@ -15,6 +16,7 @@ export default function SiteFooter() {
 
   return (
     <footer className="bg-solima-ink text-slate-300">
+      <NewsletterForm />
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-6 lg:flex-row">
         <Link href="/" className="flex items-center gap-3" aria-label="SOLIMA — Accueil">
           <span className="rounded-xl bg-white p-1.5">

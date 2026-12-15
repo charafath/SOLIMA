@@ -143,4 +143,195 @@ class SolimaApiTest extends TestCase
 
         $this->assertEquals(6, $lot->fresh()->quantity);
     }
+
+    public function test_admin_dashboard_tools_respect_medical_data_boundary(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('administrateur');
+        $this->actingAs($admin, 'sanctum');
+
+        $this->getJson('/api/volunteer-applications')->assertOk();
+        $this->get('/api/reports/csv/donations')->assertOk();
+        $this->get('/api/reports/csv/stocks')->assertOk();
+        // Données patients : jamais pour l'administration.
+        $this->get('/api/reports/csv/beneficiaries')->assertForbidden();
+        $this->getJson('/api/beneficiaries')->assertForbidden();
+    }
+
+    public function test_admin_can_edit_a_publication_and_site_shows_new_text(): void
+    {
+        Storage::fake('public');
+        $post = \App\Models\NewsPost::create([
+            'title' => 'Ancien titre', 'slug' => 'ancien-'.Str::random(4), 'category' => 'Terrain',
+            'excerpt' => 'Ancien texte', 'body' => 'Ancien texte', 'media_type' => 'image',
+            'is_published' => true, 'published_at' => now(),
+        ]);
+        $admin = User::factory()->create();
+        $admin->assignRole('administrateur');
+
+        $this->actingAs($admin, 'sanctum')->post('/api/media-posts/'.$post->id, [
+            'title' => 'Vrai titre', 'excerpt' => 'Vrai texte', 'location' => 'Parakou',
+            'cover_image' => UploadedFile::fake()->createWithContent('photo.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')),
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.title', 'Vrai titre');
+
+        $this->getJson('/api/public/news')->assertJsonPath('0.title', 'Vrai titre')->assertJsonPath('0.excerpt', 'Vrai texte');
+        $this->assertNotNull($post->fresh()->getRawOriginal('cover_image_url'));
+
+        $partner = User::factory()->create();
+        $partner->assignRole('partenaire');
+        $this->actingAs($partner, 'sanctum')->postJson('/api/media-posts/'.$post->id, ['title' => 'X'])->assertForbidden();
+    }
+
+    public function test_newsletter_double_opt_in_publication_sent_once_and_unsubscribe(): void
+    {
+        Mail::fake();
+        $this->postJson('/api/public/newsletter', ['email' => 'Lecteur@Example.org'])->assertUnprocessable(); // consentement obligatoire
+        $this->postJson('/api/public/newsletter', ['email' => 'Lecteur@Example.org', 'consent' => true])->assertStatus(202);
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'newsletter-confirmation' && $m->hasTo('lecteur@example.org'));
+
+        $sub = \App\Models\NewsletterSubscriber::firstWhere('email', 'lecteur@example.org');
+        $make = fn (string $title, bool $published) => \App\Models\NewsPost::create(['title' => $title, 'slug' => Str::slug($title).'-'.Str::random(4), 'excerpt' => 'Texte', 'body' => 'Texte', 'media_type' => 'image', 'is_published' => $published, 'published_at' => now()]);
+
+        $make('Avant confirmation', true); // non confirmé : rien
+        Mail::assertNotQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'newsletter');
+
+        $this->postJson('/api/public/newsletter/confirm', ['token' => $sub->token])->assertOk();
+        $post = $make('Brouillon', false);
+        Mail::assertNotQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'newsletter');
+        $post->update(['is_published' => true]);   // publication -> envoi
+        $post->update(['is_published' => false]);
+        $post->update(['is_published' => true]);   // republication -> pas de second envoi
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'newsletter' && $m->oneClickUnsubscribeUrl !== null);
+        Mail::assertQueuedCount(2); // confirmation + 1 actualité
+
+        $this->post('/api/public/newsletter/unsubscribe?token='.$sub->token)->assertOk(); // un clic depuis la messagerie
+        $make('Après désinscription', true);
+        Mail::assertQueuedCount(2);
+        $this->postJson('/api/public/newsletter/confirm', ['token' => 'faux'])->assertNotFound();
+    }
+
+    public function test_partner_application_emails_receipt_admin_alert_and_single_decision(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('administrateur');
+
+        $id = $this->postJson('/api/partner-applications', [
+            'name' => 'Asso Test', 'email' => 'asso@example.org', 'country' => 'Bénin', 'motivation' => 'Matériel',
+            'password' => 'MotDePasseTresSolide2026!', 'password_confirmation' => 'MotDePasseTresSolide2026!', 'consent_given' => true,
+        ])->assertCreated()->json('id');
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'partenaire-reception' && $m->hasTo('asso@example.org'));
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'admin-partenaire' && $m->hasTo($admin->email));
+
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson("/api/volunteer-applications/$id/status", ['status' => 'accepted'])->assertOk();
+        $this->patchJson("/api/volunteer-applications/$id/status", ['status' => 'accepted'])->assertOk(); // pas de doublon
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'partenaire-validation', 1);
+        $this->patchJson("/api/volunteer-applications/$id/status", ['status' => 'rejected'])->assertOk();
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'partenaire-refus');
+    }
+
+    public function test_brevo_transport_requires_a_key_and_uses_the_brevo_api(): void
+    {
+        config(['mail.default' => 'brevo', 'services.brevo.key' => null]);
+        try {
+            Mail::mailer('brevo')->getSymfonyTransport();
+            $this->fail('Une clé vide doit bloquer l’envoi.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('BREVO_API_KEY', $e->getMessage());
+        }
+
+        app('mail.manager')->purge('brevo');
+        config(['services.brevo.key' => 'cle-de-test-non-envoyee']);
+        $this->assertInstanceOf(\Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoApiTransport::class, Mail::mailer('brevo')->getSymfonyTransport());
+    }
+
+    /** Matrice des droits : chaque rôle n'atteint que ses propres fonctions. */
+    public function test_role_permission_matrix(): void
+    {
+        $as = function (string $role) {
+            $u = User::factory()->create(['is_active' => true]);
+            $u->assignRole($role);
+            $this->actingAs($u, 'sanctum');
+        };
+        $newUser = fn (string $role) => ['name' => 'Compte '.$role, 'email' => Str::random(6).'@example.org', 'role' => $role];
+
+        // Administrateur : comptes internes (jamais un autre administrateur) et candidatures.
+        $as('administrateur');
+        $this->postJson('/api/admin/users', $newUser('tresoriere'))->assertCreated();
+        $this->postJson('/api/admin/users', $newUser('administrateur'))->assertUnprocessable();
+        $this->getJson('/api/partner-applications')->assertOk();
+
+        // Directeur général : supervision et validation, pas de création de comptes ni de contenu.
+        $as('directeur_general');
+        $this->getJson('/api/partner-applications')->assertOk();
+        $this->getJson('/api/dashboard/summary')->assertOk()->assertJsonPath('stats.partner_applications_pending', 0);
+        $this->postJson('/api/admin/users', $newUser('tresoriere'))->assertForbidden();
+        $this->getJson('/api/admin/content')->assertForbidden();
+
+        // Trésorière : finances uniquement.
+        $as('tresoriere');
+        $this->getJson('/api/donations')->assertOk();
+        $this->get('/api/reports/csv/donations')->assertOk();
+        $this->getJson('/api/partner-applications')->assertForbidden();
+        $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
+        $this->getJson('/api/admin/content')->assertForbidden();
+        $this->getJson('/api/beneficiaries')->assertForbidden();
+
+        // Partenaire : son espace seulement.
+        $as('partenaire');
+        $this->getJson('/api/dashboard/summary')->assertOk()->assertJsonPath('stats.donations_paid', null);
+        foreach (['/api/donations', '/api/partner-applications', '/api/admin/content', '/api/beneficiaries', '/api/stocks', '/api/volunteer-applications'] as $url) {
+            $this->getJson($url)->assertForbidden();
+        }
+        $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
+    }
+
+    public function test_dg_can_accept_a_partner_and_partner_can_then_log_in(): void
+    {
+        Mail::fake();
+        $id = $this->postJson('/api/partner-applications', [
+            'name' => 'Partenaire DG', 'email' => 'dg-ok@example.org', 'country' => 'Bénin', 'motivation' => 'Soutien',
+            'password' => 'MotDePasseTresSolide2026!', 'password_confirmation' => 'MotDePasseTresSolide2026!', 'consent_given' => true,
+        ])->assertCreated()->json('id');
+        $this->postJson('/api/auth/login', ['email' => 'dg-ok@example.org', 'password' => 'MotDePasseTresSolide2026!'])->assertUnprocessable(); // en attente
+
+        $dg = User::factory()->create(['is_active' => true]);
+        $dg->assignRole('directeur_general');
+        $this->actingAs($dg, 'sanctum')->patchJson("/api/volunteer-applications/$id/status", ['status' => 'accepted'])->assertOk();
+        Mail::assertQueued(\App\Mail\SolimaMail::class, fn ($m) => $m->category === 'partenaire-validation' && $m->hasTo('dg-ok@example.org'));
+
+        app('auth')->forgetGuards();
+        $this->postJson('/api/auth/login', ['email' => 'dg-ok@example.org', 'password' => 'MotDePasseTresSolide2026!'])->assertOk()->assertJsonPath('user.roles.0', 'partenaire');
+    }
+
+    public function test_admin_created_account_must_change_password_before_any_access(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('administrateur');
+        $temp = $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/admin/users', ['name' => 'Trésorière', 'email' => 'treso@example.org', 'role' => 'tresoriere'])
+            ->assertCreated()->json('temporary_password');
+        app('auth')->forgetGuards();
+
+        $login = $this->postJson('/api/auth/login', ['email' => 'treso@example.org', 'password' => $temp])
+            ->assertOk()->assertJsonPath('user.must_change_password', true);
+        $auth = ['Authorization' => 'Bearer '.$login->json('token')];
+
+        $this->getJson('/api/dashboard/summary', $auth)->assertStatus(423);   // bloqué
+        $this->getJson('/api/donations', $auth)->assertStatus(423);
+        $this->postJson('/api/media-posts', ['title' => 'x'], $auth)->assertStatus(423); // verrou avant même le contrôle du rôle
+        $this->getJson('/api/auth/me', $auth)->assertOk();                     // permis
+
+        $this->postJson('/api/auth/password', ['current_password' => 'faux', 'password' => 'NouveauMotDePasse2026!', 'password_confirmation' => 'NouveauMotDePasse2026!'], $auth)->assertUnprocessable();
+        $this->postJson('/api/auth/password', ['current_password' => $temp, 'password' => $temp, 'password_confirmation' => $temp], $auth)->assertUnprocessable();
+        $this->postJson('/api/auth/password', ['current_password' => $temp, 'password' => 'NouveauMotDePasse2026!', 'password_confirmation' => 'NouveauMotDePasse2026!'], $auth)
+            ->assertOk()->assertJsonPath('user.must_change_password', false);
+
+        app('auth')->forgetGuards();
+        $this->getJson('/api/dashboard/summary', $auth)->assertOk();          // accès ouvert
+        app('auth')->forgetGuards();
+        $this->postJson('/api/auth/login', ['email' => 'treso@example.org', 'password' => $temp])->assertUnprocessable();
+        $this->postJson('/api/auth/login', ['email' => 'treso@example.org', 'password' => 'NouveauMotDePasse2026!'])->assertOk();
+    }
 }

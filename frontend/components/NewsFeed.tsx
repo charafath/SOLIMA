@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- les visuels viennent du disque média (domaine variable), comme dans ActionMediaFeed */
 import Link from "next/link";
 import { SERVER_API_URL } from "@/lib/server-api";
-import { getEmbedVideoUrl } from "./ActionMediaFeed";
+import { getEmbedVideoUrl } from "@/lib/video";
 import { DEMO_NEWS, withDemo } from "@/lib/demo-content";
 import Reveal from "./Reveal";
 import { Icon } from "./icons";
@@ -31,15 +31,18 @@ function formatDate(value: string | null) {
   return value ? new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
 }
 
-/** Visuel de la publication : photo, miniature YouTube, ou à défaut un fond de marque (jamais d'image cassée). */
-function visual(post: NewsPost): string | null {
+// Image permanente de chaque emplacement : une vraie publication sans photo garde le visuel de sa place.
+const SLOT_IMAGES = DEMO_NEWS.map((d) => d.cover_image_url);
+
+/** Visuel : photo réelle, miniature YouTube, sinon image permanente de l'emplacement (jamais d'image cassée). */
+function visual(post: NewsPost, slot: number): string | null {
   if (post.cover_image_url) return post.cover_image_url;
   const id = getEmbedVideoUrl(post.video_url)?.split("youtube-nocookie.com/embed/")[1];
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : SLOT_IMAGES[slot] ?? null;
 }
 
-function NewsCard({ post, featured = false }: { post: NewsPost; featured?: boolean }) {
-  const img = visual(post);
+function NewsCard({ post, slot, featured = false }: { post: NewsPost; slot: number; featured?: boolean }) {
+  const img = visual(post, slot);
   const isVideo = post.media_type === "video";
   return (
     <Link href="/actions" className={`group flex w-full overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${featured ? "flex-col" : "flex-col sm:flex-row"}`}>
@@ -81,8 +84,8 @@ export default async function NewsFeed() {
         <Link href="/actions" className="text-sm font-semibold text-solima-red hover:underline">Photos &amp; vidéos →</Link>
       </div>
       <div className={`mt-6 grid gap-5 ${rest.length ? "lg:grid-cols-2" : ""}`}>
-        <Reveal className={`flex ${rest.length ? "lg:row-span-3" : ""}`}><NewsCard post={first} featured /></Reveal>
-        {rest.map((post, i) => <Reveal key={post.id} delay={(i + 1) * 120} className="flex"><NewsCard post={post} /></Reveal>)}
+        <Reveal className={`flex ${rest.length ? "lg:row-span-3" : ""}`}><NewsCard post={first} slot={0} featured /></Reveal>
+        {rest.map((post, i) => <Reveal key={post.id} delay={(i + 1) * 120} className="flex"><NewsCard post={post} slot={i + 1} /></Reveal>)}
       </div>
     </section>
   );

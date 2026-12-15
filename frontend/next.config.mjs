@@ -12,6 +12,10 @@ const withPWA = withPWAInit({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Ancienne adresse du formulaire partenaire : les liens déjà partagés continuent de fonctionner.
+  async redirects() {
+    return [{ source: "/partenaires/inscription", destination: "/devenir-partenaire", permanent: true }];
+  },
   images: {
     formats: ["image/webp"], // images compressées en WebP (réseau 3G)
   },

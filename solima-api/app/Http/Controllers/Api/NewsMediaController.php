@@ -97,6 +97,38 @@ class NewsMediaController extends Controller
         ], 201);
     }
 
+    /** Modification d'une publication : textes, date et, si fournie, nouvelle image (l'ancienne est supprimée). */
+    public function update(Request $request, NewsPost $post): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:140'],
+            'excerpt' => ['nullable', 'string', 'max:280'],
+            'category' => ['nullable', 'string', 'max:60'],
+            'location' => ['nullable', 'string', 'max:120'],
+            'published_at' => ['nullable', 'date'],
+            'cover_image' => ['nullable', 'image', 'max:5120'],
+        ]);
+
+        if ($request->hasFile('cover_image')) {
+            $disk = config('filesystems.media_disk', 'public');
+            $old = $post->getRawOriginal('cover_image_url');
+            $post->cover_image_url = $request->file('cover_image')->store('solima/media', $disk);
+            if (is_string($old) && ! Str::startsWith($old, ['http://', 'https://']) && ! in_array($old, (array) $post->gallery_urls, true)) {
+                Storage::disk($disk)->delete($old);
+            }
+        }
+
+        $post->fill([
+            'title' => $validated['title'],
+            'excerpt' => $validated['excerpt'] ?? $post->excerpt,
+            'category' => $validated['category'] ?? $post->category,
+            'location' => $validated['location'] ?? null,
+            'published_at' => $validated['published_at'] ?? $post->published_at,
+        ])->save();
+
+        return response()->json(['message' => 'Publication mise à jour.', 'data' => $post->fresh()->toMediaArray()]);
+    }
+
     /** Suppression d'une publication et de ses fichiers (réservée à la coordination). */
     public function destroy(NewsPost $post): JsonResponse
     {

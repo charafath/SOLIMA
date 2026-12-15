@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch, errorMessage } from "@/lib/api";
+import { apiFetch, errorMessage, refreshPublicSite } from "@/lib/api";
 import MediaPublishForm from "@/components/MediaPublishForm";
+
+type News = { id: number; title: string; category: string | null; location: string | null; excerpt: string | null; cover_image_url: string | null; is_published: boolean; published_at: string | null };
 
 type Content = {
   counters: { key: string; label: string; value: number }[];
   documents: { id: number; title: string; category: string; year: number | null; file_path: string }[];
   missions: { id: number; title: string; location: string; starts_on: string; status: string; is_public: boolean }[];
-  news: { id: number; title: string; is_published: boolean; published_at: string | null }[];
+  news: News[];
 };
 
 const card = "mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
@@ -28,6 +30,7 @@ export default function ContentManager() {
   const [counterDraft, setCounterDraft] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -41,7 +44,7 @@ export default function ContentManager() {
 
   async function run(action: () => Promise<unknown>, success: string) {
     setBusy(true); setMessage(null);
-    try { await action(); setMessage({ ok: true, text: success }); await load(); return true; }
+    try { await action(); setMessage({ ok: true, text: success }); void refreshPublicSite(); await load(); return true; }
     catch (err) { setMessage({ ok: false, text: errorMessage(err, "L’opération a échoué.") }); return false; }
     finally { setBusy(false); }
   }
@@ -61,6 +64,13 @@ export default function ContentManager() {
     const data = Object.fromEntries(new FormData(form));
     const ok = await run(() => apiFetch("/missions", json("POST", { ...data, is_public: data.is_public === "on" })), "Mission enregistrée.");
     if (ok) form.reset();
+  }
+
+  async function editNews(event: React.FormEvent<HTMLFormElement>, id: number) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    if (!(data.get("cover_image") as File | null)?.size) data.delete("cover_image");
+    if (await run(() => apiFetch(`/media-posts/${id}`, { method: "POST", body: data }), "Publication mise à jour sur le site.")) setEditing(null);
   }
 
   return <>
@@ -122,12 +132,23 @@ export default function ContentManager() {
       <h2 className="text-lg font-extrabold text-[#081226]">Actualités</h2>
       <div className="mt-5"><MediaPublishForm onCreated={() => void load()} /></div>
       <ul className="mt-6 divide-y divide-slate-100">
-        {content?.news.map((n) => <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+        {content?.news.map((n) => <li key={n.id} className="py-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-3">
           <span className="font-semibold text-slate-800">{n.title}</span>
           <span className="flex items-center gap-2"><Badge on={n.is_published} />
+            <button onClick={() => setEditing(editing === n.id ? null : n.id)} disabled={busy} className={small}>{editing === n.id ? "Fermer" : "Modifier"}</button>
             <button onClick={() => void run(() => apiFetch(`/admin/content/news/${n.id}`, json("PATCH", { is_published: !n.is_published })), n.is_published ? "Actualité masquée." : "Actualité publiée.")} disabled={busy} className={small}>{n.is_published ? "Masquer" : "Publier"}</button>
             <button onClick={() => { if (confirm(`Supprimer « ${n.title} » et ses images ?`)) void run(() => apiFetch(`/media-posts/${n.id}`, { method: "DELETE" }), "Actualité supprimée."); }} disabled={busy} className={small}>Supprimer</button>
-          </span>
+          </span></div>
+          {editing === n.id && <form onSubmit={(e) => void editNews(e, n.id)} className="mt-4 grid gap-4 rounded-xl bg-slate-50 p-4 md:grid-cols-2">
+            <label className={`${label} md:col-span-2`}>Titre<input name="title" required maxLength={140} defaultValue={n.title} className={input} /></label>
+            <label className={label}>Catégorie<input name="category" maxLength={60} defaultValue={n.category ?? ""} className={input} /></label>
+            <label className={label}>Lieu<input name="location" maxLength={120} defaultValue={n.location ?? ""} className={input} /></label>
+            <label className={`${label} md:col-span-2`}>Description<textarea name="excerpt" maxLength={280} rows={3} defaultValue={n.excerpt ?? ""} className={input} /></label>
+            <label className={label}>Date de publication<input name="published_at" type="date" defaultValue={n.published_at?.slice(0, 10) ?? ""} className={input} /></label>
+            <label className={label}>Nouvelle image (facultatif)<input name="cover_image" type="file" accept="image/*" className={input} /></label>
+            <p className="text-xs text-slate-500 md:col-span-2">Sans nouvelle image, l’image actuelle est conservée ; sans image du tout, le site affiche l’image permanente de l’emplacement.</p>
+            <div className="md:col-span-2"><button disabled={busy} className={primary}>Enregistrer les modifications</button></div>
+          </form>}
         </li>)}
         {content && !content.news.length && <li className="py-3 text-sm text-slate-500">Aucune actualité.</li>}
       </ul>

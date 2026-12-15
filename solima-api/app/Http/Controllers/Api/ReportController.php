@@ -16,8 +16,8 @@ class ReportController extends Controller
     /** Rôles autorisés par type d'export : les données médicales et financières ne sont pas ouvertes à tous. */
     private const CSV_ROLES = [
         'beneficiaries' => ['Super-Admin', 'Coordinateur Mission', 'Personnel Médical'],
-        'stocks' => ['Super-Admin', 'Coordinateur Mission', 'Logisticien'],
-        'donations' => ['Super-Admin', 'Coordinateur Mission'],
+        'stocks' => ['Super-Admin', 'Coordinateur Mission', 'Logisticien', 'administrateur'],
+        'donations' => ['Super-Admin', 'Coordinateur Mission', 'administrateur', 'tresoriere'],
     ];
 
     public function exportCsv(Request $request, string $type): StreamedResponse

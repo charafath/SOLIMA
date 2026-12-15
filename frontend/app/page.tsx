@@ -49,7 +49,7 @@ export default async function HomePage() {
                 Déposer ma candidature <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
               <Link
-                href="/partenaires/inscription"
+                href="/devenir-partenaire"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
               >
                 <Icon name="handshake" className="h-4 w-4" /> Devenir partenaire

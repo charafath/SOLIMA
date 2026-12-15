@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { SERVER_API_URL } from "@/lib/server-api";
+import PageHero from "@/components/PageHero";
+import { Icon, type IconName } from "@/components/icons";
 export const metadata: Metadata = {
   title: "Transparence & Documents officiels",
   description: "Rapports moraux, bilans financiers et statuts de l'association SOLIMA.",
@@ -24,6 +26,12 @@ const LABELS: Record<string, string> = {
   bilan_financier: "Bilan financier",
 };
 
+const TILES: { key: string; icon: IconName; hint: string }[] = [
+  { key: "statuts", icon: "shield", hint: "Cadre juridique" },
+  { key: "rapport_moral", icon: "file", hint: "Bilan des actions" },
+  { key: "bilan_financier", icon: "chart", hint: "Comptes annuels" },
+];
+
 async function getDocs(): Promise<PublicDoc[]> {
   try {
     const res = await fetch(`${SERVER_API_URL}/public/documents`, { next: { revalidate: 300 } });
@@ -40,19 +48,26 @@ export default async function TransparencePage() {
 
   return (
     <div className="bg-white">
-      <section className="border-b border-gray-200 bg-solima-pearl">
-        <div className="mx-auto max-w-5xl px-4 py-14">
-          <span className="inline-block rounded-full bg-red-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-solima-red">
-            Gouvernance &amp; Éthique
-          </span>
-          <h1 className="mt-3 text-3xl font-extrabold text-solima-ink md:text-4xl">
-            Espace transparence financière et morale
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-gray-600">
-            SOLIMA publie chaque année ses statuts, rapports d&apos;activité et comptes certifiés
-            afin de garantir une traçabilité totale à ses donateurs et partenaires.
-          </p>
-        </div>
+      <PageHero
+        eyebrow="Gouvernance & éthique"
+        title={<>Transparence <span className="text-red-400">financière et morale</span></>}
+        text="Statuts, rapports et comptes publiés chaque année pour nos donateurs et partenaires."
+        image="/images/hero-1.jpg"
+      />
+
+      <section className="relative z-10 mx-auto -mt-8 grid max-w-5xl gap-4 px-4 sm:grid-cols-3">
+        {TILES.map((t) => {
+          const count = docs.filter((d) => d.category === t.key).length;
+          return (
+            <div key={t.key} className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200/70">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-red-50 text-solima-red"><Icon name={t.icon} className="h-6 w-6" /></span>
+              <div>
+                <p className="font-bold text-solima-ink">{LABELS[t.key]}</p>
+                <p className="text-xs text-slate-500">{count ? `${count} document${count > 1 ? "s" : ""}` : t.hint}</p>
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-14">
@@ -61,27 +76,23 @@ export default async function TransparencePage() {
           {docs.map((doc) => (
             <div
               key={doc.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-4 rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200/70 transition hover:shadow-soft sm:flex-row sm:items-center"
             >
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="rounded-full bg-solima-pearl px-3 py-1 text-xs font-bold text-solima-ink">
-                    {LABELS[doc.category] ?? doc.category}
-                  </span>
-                  {doc.year && (
-                    <span className="text-xs font-semibold text-gray-500">Exercice {doc.year}</span>
-                  )}
+              <div className="flex items-center gap-4">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-solima-pearl text-solima-red"><Icon name="file" className="h-6 w-6" /></span>
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-bold text-solima-red">
+                      {LABELS[doc.category] ?? doc.category}
+                    </span>
+                    {doc.year && <span className="text-xs font-semibold text-gray-500">Exercice {doc.year}</span>}
+                  </div>
+                  <h2 className="mt-1 text-base font-bold text-solima-ink">{doc.title}</h2>
                 </div>
-                <h2 className="mt-2 text-lg font-bold text-solima-ink">{doc.title}</h2>
               </div>
 
-              <a
-                href={doc.file_path}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary shrink-0"
-              >
-                Télécharger le PDF
+              <a href={doc.file_path} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex shrink-0 items-center gap-2">
+                <Icon name="arrow-right" className="h-4 w-4 rotate-90" /> Télécharger le PDF
               </a>
             </div>
           ))}

@@ -43,6 +43,7 @@ const NAV: NavItem[] = [
     children: [
       { label: "Faire un don", href: "/don" },
       { label: "Devenir bénévole", href: "/benevoles" },
+      { label: "Devenir partenaire", href: "/devenir-partenaire" },
     ],
   },
   { label: "Contact", href: "/contact" },
@@ -51,7 +52,8 @@ const NAV: NavItem[] = [
 const SEARCH_INDEX = [
   { title: "Accueil", href: "/", keywords: "solima accueil" },
   { title: "Faire un don", href: "/don", keywords: "don carte mobile money momo mtn moov celtiis soutenir" },
-  { title: "Devenir bénévole", href: "/benevoles", keywords: "benevole candidature medecin kine infirmier partenaire" },
+  { title: "Devenir bénévole", href: "/benevoles", keywords: "benevole candidature medecin kine infirmier" },
+  { title: "Devenir partenaire", href: "/devenir-partenaire", keywords: "partenaire partenariat association entreprise materiel" },
   { title: "Nos actions", href: "/actions", keywords: "soins primaires reeducation inclusion handicap" },
   { title: "Missions au Bénin", href: "/missions", keywords: "mission parakou benin" },
   { title: "Transparence & bilans", href: "/transparence", keywords: "bilan rapport statuts finances" },

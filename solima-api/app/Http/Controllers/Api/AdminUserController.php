@@ -28,6 +28,7 @@ class AdminUserController extends Controller
                 'password' => $temporaryPassword,
                 'is_active' => true,
                 'email_verified_at' => now(),
+                'must_change_password' => true,
             ]);
             $user->assignRole(Role::findOrCreate($data['role'], 'web'));
             return $user;

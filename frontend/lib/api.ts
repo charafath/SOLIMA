@@ -5,6 +5,8 @@ export type AuthUser = {
   name: string;
   email: string;
   roles: string[];
+  /** Compte créé par l'administration : nouveau mot de passe obligatoire avant tout accès. */
+  must_change_password?: boolean;
 };
 
 const TOKEN_KEY = "solima_auth_token";
@@ -12,6 +14,9 @@ const USER_KEY = "solima_auth_user";
 
 /** Événement émis (sur window) dès qu'une requête authentifiée reçoit un 401 : session expirée ou jeton révoqué. */
 export const UNAUTHORIZED_EVENT = "solima:unauthorized";
+
+/** Page imposée tant que le mot de passe temporaire n'a pas été remplacé. */
+export const PASSWORD_CHANGE_PATH = "/changer-mot-de-passe";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -37,6 +42,16 @@ export function saveAuth(token: string, user: AuthUser): void {
 export function clearAuth(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+}
+
+/** Après une modification de contenu : demande au site public de se régénérer tout de suite. Sans effet bloquant si ça échoue. */
+export async function refreshPublicSite(): Promise<void> {
+  const token = getToken();
+  try {
+    await fetch("/api/revalidate", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    // le cache expire de lui-même sous 60 s
+  }
 }
 
 export function hasAnyRole(user: AuthUser | null, roles: string[]): boolean {
@@ -129,6 +144,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   if (!res.ok) {
     const err = await toApiError(res);
+    // 423 : mot de passe temporaire à remplacer (l'API refuse tout le reste).
+    if (res.status === 423 && typeof window !== "undefined" && window.location.pathname !== PASSWORD_CHANGE_PATH) {
+      window.location.assign(PASSWORD_CHANGE_PATH);
+    }
     if (res.status === 401 && token && typeof window !== "undefined") {
       clearAuth();
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
@@ -151,6 +170,10 @@ export async function apiDownload(path: string, filename: string): Promise<void>
   }
   if (!res.ok) {
     const err = await toApiError(res);
+    // 423 : mot de passe temporaire à remplacer (l'API refuse tout le reste).
+    if (res.status === 423 && typeof window !== "undefined" && window.location.pathname !== PASSWORD_CHANGE_PATH) {
+      window.location.assign(PASSWORD_CHANGE_PATH);
+    }
     if (res.status === 401 && token && typeof window !== "undefined") {
       clearAuth();
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));

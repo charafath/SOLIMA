@@ -20,7 +20,7 @@ class ContentAdminController extends Controller
             'counters' => DB::table('impact_counters')->orderBy('position')->get(['key', 'label', 'value']),
             'documents' => PublicDocument::orderByDesc('year')->orderByDesc('id')->get(['id', 'title', 'category', 'year', 'file_path']),
             'missions' => Mission::orderByDesc('starts_on')->get(['id', 'title', 'location', 'starts_on', 'status', 'is_public']),
-            'news' => NewsPost::orderByDesc('published_at')->get(['id', 'title', 'is_published', 'published_at']),
+            'news' => NewsPost::orderByDesc('published_at')->get(['id', 'title', 'category', 'location', 'excerpt', 'cover_image_url', 'is_published', 'published_at']),
         ]);
     }
 

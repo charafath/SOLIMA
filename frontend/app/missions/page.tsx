@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageHero from "@/components/PageHero";
+import { Icon } from "@/components/icons";
 
 import { SERVER_API_URL } from "@/lib/server-api";
 import { DEMO_MISSIONS, withDemo } from "@/lib/demo-content";
@@ -39,20 +41,13 @@ export default async function MissionsPage() {
 
   return (
     <div className="bg-white">
-      <section className="border-b border-gray-200 bg-solima-pearl">
-        <div className="mx-auto max-w-6xl px-4 py-14">
-          <span className="inline-block rounded-full bg-red-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-solima-red">
-            Calendrier &amp; Bilans
-          </span>
-          <h1 className="mt-3 text-3xl font-extrabold text-solima-ink md:text-4xl">
-            Nos missions au Bénin
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-gray-600">
-            Retrouvez les interventions réalisées et les prochaines missions en préparation à
-            Parakou et dans le département du Borgou.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Calendrier & bilans"
+        title={<>Nos missions au <span className="text-red-400">Bénin</span></>}
+        text="Les interventions réalisées et celles en préparation."
+        image="/images/hero-3.jpg"
+        chips={[{ icon: "pin", label: "Parakou · Borgou" }, { icon: "stethoscope", label: "Missions médicales" }, { icon: "handshake", label: "Avec les structures locales" }]}
+      />
 
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid gap-6 md:grid-cols-2">
@@ -62,7 +57,7 @@ export default async function MissionsPage() {
             return (
               <article
                 key={m.id}
-                className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-7 shadow-sm"
+                className="flex flex-col justify-between rounded-3xl bg-white p-7 shadow-card ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:shadow-soft"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -75,16 +70,16 @@ export default async function MissionsPage() {
                     >
                       {isDone ? "Mission réalisée" : "Mission en préparation"}
                     </span>
-                    <span className="text-xs font-medium text-gray-500">
-                      Du {new Date(m.starts_on).toLocaleDateString("fr-FR")} au{" "}
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
+                      <Icon name="calendar" className="h-3.5 w-3.5" /> Du {new Date(m.starts_on).toLocaleDateString("fr-FR")} au{" "}
                       {new Date(m.ends_on).toLocaleDateString("fr-FR")}
                     </span>
                   </div>
 
                   <h2 className="mt-4 text-xl font-extrabold text-solima-ink">{m.title}</h2>
-                  <p className="mt-1.5 text-xs font-semibold text-gray-500">
-                    Lieu : {m.location}
-                    {m.host_structure ? ` • Structure : ${m.host_structure}` : ""}
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-gray-500">
+                    <span className="flex items-center gap-1"><Icon name="pin" className="h-3.5 w-3.5 text-solima-red" />{m.location}</span>
+                    {m.host_structure && <span className="flex items-center gap-1"><Icon name="home" className="h-3.5 w-3.5 text-solima-red" />{m.host_structure}</span>}
                   </p>
                   {m.summary && (
                     <p className="mt-4 text-sm leading-relaxed text-gray-600">{m.summary}</p>

@@ -29,22 +29,16 @@ export default async function ActionMediaSection({ limit, showFilters = true, mo
   const items = await getMediaFeed();
 
   return (
-    <section aria-labelledby="media-title" className={tone === "pearl" ? "bg-solima-pearl" : "bg-white"}>
-      <div className="mx-auto max-w-6xl px-4 py-14">
-        <span className="inline-block rounded-full border border-red-200/80 bg-red-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-solima-red">
-          Sur le terrain
-        </span>
-        <h2 id="media-title" className="sr-only">
-          Photos et vidéos des actions SOLIMA
-        </h2>
-        <div className="mt-4">
-          <ActionMediaFeed
-            items={items}
-            limit={limit}
-            showFilters={showFilters}
-            emptyMessage="Les premières photos et vidéos des actions arrivent bientôt."
-          />
-        </div>
+    <section id="publications" aria-labelledby="media-title" className={`scroll-mt-24 ${tone === "pearl" ? "bg-solima-pearl" : "bg-white"}`}>
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
+        <header className="mb-8 border-b border-slate-200 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-solima-red">Publications du terrain</p>
+          <h2 id="media-title" className="mt-1 font-display text-2xl font-extrabold text-solima-ink sm:text-3xl">
+            Nos actions en images
+          </h2>
+        </header>
+        {/* 6 emplacements fixes (2 rangées sur ordinateur) : la grille reste structurée même sans publication. */}
+        <ActionMediaFeed items={items} limit={limit} showFilters={showFilters} slots={limit ?? 6} title="Photos, galeries et vidéos" subtitle="Mises en ligne par les équipes depuis l'espace terrain" />
         {moreHref && items.length > (limit ?? 0) && (
           <div className="mt-6 text-right">
             <Link href={moreHref} className="text-sm font-semibold text-solima-red hover:underline">
