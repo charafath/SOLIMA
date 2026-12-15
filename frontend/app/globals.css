@@ -34,3 +34,13 @@ h1, h2, h3, .font-display {
     @apply rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card;
   }
 }
+
+/* Zoom lent sur la photo active du carrousel */
+@keyframes solima-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+.animate-kenburns { animation: solima-kenburns 8s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns { animation: none; }
+}

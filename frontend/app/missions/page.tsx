@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SERVER_API_URL } from "@/lib/server-api";
+import { DEMO_MISSIONS, withDemo } from "@/lib/demo-content";
 export const metadata: Metadata = {
   title: "Missions au Bénin",
   description: "Calendrier et bilans des missions humanitaires et médicales de SOLIMA au Bénin.",
@@ -34,7 +35,7 @@ async function getMissions(): Promise<Mission[]> {
 }
 
 export default async function MissionsPage() {
-  const missions = await getMissions();
+  const missions = withDemo(await getMissions(), DEMO_MISSIONS);
 
   return (
     <div className="bg-white">

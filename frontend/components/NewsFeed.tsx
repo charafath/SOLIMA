@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { SERVER_API_URL } from "@/lib/server-api";
 import { getEmbedVideoUrl } from "./ActionMediaFeed";
+import { DEMO_NEWS, withDemo } from "@/lib/demo-content";
+import Reveal from "./Reveal";
 import { Icon } from "./icons";
 
 type NewsPost = {
@@ -40,7 +42,7 @@ function NewsCard({ post, featured = false }: { post: NewsPost; featured?: boole
   const img = visual(post);
   const isVideo = post.media_type === "video";
   return (
-    <Link href="/actions" className={`group flex overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${featured ? "flex-col lg:row-span-3" : "flex-col sm:flex-row"}`}>
+    <Link href="/actions" className={`group flex w-full overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${featured ? "flex-col" : "flex-col sm:flex-row"}`}>
       <span className={`relative block shrink-0 overflow-hidden bg-gradient-to-br from-[#0b1730] to-solima-red ${featured ? "h-56 sm:h-72 lg:h-auto lg:min-h-[280px] lg:flex-1" : "h-40 sm:h-auto sm:w-40"}`}>
         {img
           ? <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -65,7 +67,7 @@ function NewsCard({ post, featured = false }: { post: NewsPost; featured?: boole
 
 /** Actualités de l'accueil : la mise en page s'adapte seule au nombre de publications (1 à 4). */
 export default async function NewsFeed() {
-  const posts = (await getNews()).slice(0, 4);
+  const posts = withDemo(await getNews(), DEMO_NEWS).slice(0, 4);
   if (!posts.length) return null;
   const [first, ...rest] = posts;
 
@@ -79,8 +81,8 @@ export default async function NewsFeed() {
         <Link href="/actions" className="text-sm font-semibold text-solima-red hover:underline">Photos &amp; vidéos →</Link>
       </div>
       <div className={`mt-6 grid gap-5 ${rest.length ? "lg:grid-cols-2" : ""}`}>
-        <NewsCard post={first} featured />
-        {rest.map((post) => <NewsCard key={post.id} post={post} />)}
+        <Reveal className={`flex ${rest.length ? "lg:row-span-3" : ""}`}><NewsCard post={first} featured /></Reveal>
+        {rest.map((post, i) => <Reveal key={post.id} delay={(i + 1) * 120} className="flex"><NewsCard post={post} /></Reveal>)}
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import HideOnDashboard from "@/components/HideOnDashboard";
+import { DEMO_ENABLED } from "@/lib/demo-content";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HideOnDashboard><SiteHeader /></HideOnDashboard>
         <main className="flex-1">{children}</main>
         <HideOnDashboard><SiteFooter /></HideOnDashboard>
+        {DEMO_ENABLED && <p className="pointer-events-none fixed bottom-3 left-3 z-50 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950 shadow-lg">Mode démonstration : contenus simulés</p>}
       </body>
     </html>
   );

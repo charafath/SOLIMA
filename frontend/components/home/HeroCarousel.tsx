@@ -83,7 +83,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
               fill
               priority={i === 0}
               sizes="(min-width: 1280px) 1280px, 100vw"
-              className="object-cover object-[70%_center]"
+              className={`object-cover object-[70%_center] ${i === index ? "animate-kenburns" : ""}`}
             />
             {/* voile sombre à gauche pour la lisibilité du texte */}
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/45 to-transparent sm:via-slate-900/35" />
@@ -94,7 +94,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
               aria-hidden="true"
             />
 
-            <div className="absolute inset-0 flex flex-col justify-center px-6 pb-16 pt-6 sm:px-16 lg:px-24">
+            <div className={`absolute inset-0 flex flex-col justify-center px-6 pb-16 pt-6 transition-all delay-200 duration-700 sm:px-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
               <h1 className="max-w-xl font-display text-3xl font-extrabold leading-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
                 {s.before}
                 <span className="whitespace-nowrap rounded-md bg-solima-red px-2 pb-0.5">{s.highlight}</span>

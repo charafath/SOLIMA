@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "../icons";
 import PaymentLogos from "./PaymentLogos";
+import Reveal from "../Reveal";
 
 const ACTIONS: { title: string; text: string; image: string; icon: IconName; href: string }[] = [
   { title: "Soins primaires", text: "Des soins de qualité pour tous.", image: "/images/action-soins.jpg", icon: "plus", href: "/actions" },
@@ -23,8 +24,8 @@ export default function HomeActions() {
           </div>
 
           <ul className="mt-5 grid gap-5 sm:grid-cols-3">
-            {ACTIONS.map((a) => (
-              <li key={a.title}>
+            {ACTIONS.map((a, i) => (
+              <li key={a.title}><Reveal delay={i * 120}>
                 <Link
                   href={a.href}
                   className="group block overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:shadow-soft"
@@ -51,7 +52,7 @@ export default function HomeActions() {
                     </span>
                   </span>
                 </Link>
-              </li>
+              </Reveal></li>
             ))}
           </ul>
 
