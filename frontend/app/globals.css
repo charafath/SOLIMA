@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white text-solima-ink antialiased selection:bg-solima-red selection:text-white;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-solima-red px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-solima-redDark hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-solima-red focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-solima-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-solima-ink hover:bg-solima-ink hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-solima-ink focus-visible:ring-offset-2;
+  }
+  .btn-emerald {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-solima-emerald px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-solima-emerald focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .input-field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-solima-ink placeholder:text-slate-400 transition focus:border-solima-red focus:outline-none focus:ring-2 focus:ring-solima-red/15;
+  }
+  .label-field {
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card;
+  }
+}

@@ -1,0 +1,26 @@
+SOLIMA - correctifs (dezipper par-dessus le projet, chemins SOLIMA/solima/...)
+
+1) A SUPPRIMER chez vous (fichiers remplaces) :
+   - solima-api/database/migrations/2027_01_01_000001_add_media_fields_to_news_posts_table.php
+     (remplacee par 2026_12_09_000007_..., idempotente)
+   - solima-api/.env.local  (renomme en .env.production.example : Laravel le chargeait a la place de .env des que APP_ENV=local)
+
+2) A AJOUTER a votre solima-api/.env (je ne l'ai pas inclus pour ne pas ecraser vos secrets) :
+   APP_NAME=SOLIMA
+   APP_ENV=local
+   APP_DEBUG=true
+   APP_LOCALE=fr
+   APP_FALLBACK_LOCALE=fr
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   MEDIA_DISK=public
+   VOLUNTEER_DISK=local
+   FILESYSTEM_DISK=local
+   MAIL_MAILER=log
+   (voir .env.example pour la liste complete)
+
+3) Commandes :
+   cd solima-api && php artisan storage:link && php artisan migrate && php artisan test
+   cd frontend  && npm install && npm run lint && npm run build
+   Production : cron "* * * * * php artisan schedule:run" + "php artisan queue:work"

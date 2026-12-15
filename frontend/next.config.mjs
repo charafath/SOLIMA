@@ -1,0 +1,20 @@
+import withPWAInit from "@ducanh2912/next-pwa";
+
+// Service Worker : mise en cache de l'interface pour le fonctionnement hors-ligne sur le terrain.
+const withPWA = withPWAInit({
+  dest: "public",
+  disable: process.env.NODE_ENV === "development",
+  cacheOnFrontEndNav: true,
+  aggressiveFrontEndNavCaching: true,
+  reloadOnOnline: false, // ne jamais recharger la page pendant une saisie
+});
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    formats: ["image/webp"], // images compressées en WebP (réseau 3G)
+  },
+};
+
+export default withPWA(nextConfig);

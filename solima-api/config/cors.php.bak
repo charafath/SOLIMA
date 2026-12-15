@@ -1,0 +1,14 @@
+<?php
+
+// L'API est consommée par le frontend Next.js (jeton Bearer, pas de cookies) :
+// on n'autorise que l'origine du frontend (FRONTEND_URL, plusieurs valeurs séparées par des virgules).
+return [
+    'paths' => ['api/*', 'up'],
+    'allowed_methods' => ['*'],
+    'allowed_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('FRONTEND_URL', 'http://localhost:3000'))))),
+    'allowed_origins_patterns' => [],
+    'allowed_headers' => ['*'],
+    'exposed_headers' => [],
+    'max_age' => 600,
+    'supports_credentials' => false,
+];

@@ -1,0 +1,85 @@
+
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BeneficiaryController;
+use App\Http\Controllers\Api\DonationController;
+use App\Http\Controllers\Api\MissionController;
+use App\Http\Controllers\Api\PartnerApplicationController;
+use App\Http\Controllers\Api\PaymentWebhookController;
+use App\Http\Controllers\Api\PublicContentController;
+use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\StockController;
+use App\Http\Controllers\Api\SyncController;
+use App\Http\Controllers\Api\VolunteerApplicationController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/public/counters', [PublicContentController::class, 'counters']);
+Route::get('/public/missions', [PublicContentController::class, 'missions']);
+Route::get('/public/news', [PublicContentController::class, 'news']);
+Route::get('/public/documents', [PublicContentController::class, 'documents']);
+
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/donations', [DonationController::class, 'store']);
+    Route::post('/volunteer-applications', [VolunteerApplicationController::class, 'store']);
+
+    // Inscription publique des partenaires
+    Route::post('/partner-applications', [PartnerApplicationController::class, 'store']);
+});
+
+Route::get('/donations/{reference}', [DonationController::class, 'show']);
+
+Route::post('/webhooks/{provider}', [PaymentWebhookController::class, 'handle'])
+    ->middleware('throttle:60,1');
+
+Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    Route::post('/sync/push', [SyncController::class, 'push'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|Personnel " . "\u{00E9}" . "dical|Logisticien');
+
+    Route::get('/beneficiaries', [BeneficiaryController::class, 'index'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|Personnel MÃ©dical');
+    Route::post('/beneficiaries', [BeneficiaryController::class, 'store'])
+        ->middleware('role:Super-Admin|Personnel MÃ©dical');
+
+    Route::get('/stocks', [StockController::class, 'index'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|Personnel " . "\u{00E9}" . "dical|Logisticien');
+    Route::post('/stocks/items', [StockController::class, 'storeItem'])
+        ->middleware('role:Super-Admin|Logisticien');
+    Route::post('/stocks/movements', [StockController::class, 'recordMovement'])
+        ->middleware('role:Super-Admin|Personnel MÃ©dical|Logisticien');
+
+    Route::get('/missions', [MissionController::class, 'index'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|Personnel " . "\u{00E9}" . "dical|Logisticien');
+    Route::post('/missions', [MissionController::class, 'store'])
+        ->middleware('role:Super-Admin|Coordinateur Mission');
+    Route::post('/missions/{mission}/volunteers', [MissionController::class, 'assignVolunteer'])
+        ->middleware('role:Super-Admin|Coordinateur Mission');
+
+    Route::get('/volunteer-applications', [VolunteerApplicationController::class, 'index'])
+        ->middleware('role:Super-Admin|Coordinateur Mission');
+    Route::patch('/volunteer-applications/{application}/status', [VolunteerApplicationController::class, 'updateStatus'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|administrateur');
+    Route::get('/volunteer-applications/{application}/documents/{type}', [VolunteerApplicationController::class, 'document'])
+        ->middleware('role:Super-Admin|Coordinateur Mission');
+    Route::delete('/volunteer-applications/{application}', [VolunteerApplicationController::class, 'destroy'])
+        ->middleware('role:Super-Admin');
+
+    // Gestion des demandes partenaires
+    Route::get('/partner-applications', [PartnerApplicationController::class, 'index'])
+        ->middleware('role:Super-Admin');
+    
+    Route::get('/donations', [DonationController::class, 'index'])
+        ->middleware('role:Super-Admin|Coordinateur Mission');
+
+    Route::get('/reports/csv/{type}', [ReportController::class, 'exportCsv'])
+        ->middleware('role:Super-Admin|Coordinateur Mission|Logisticien');
+    Route::get('/reports/pdf/summary', [ReportController::class, 'exportPdfSummary'])
+        ->middleware('role:Super-Admin|Coordinateur Mission');
+});
+
+// Module mÃ©dias (photos, galeries, vidÃ©os)
+require __DIR__.'/media_routes.php';

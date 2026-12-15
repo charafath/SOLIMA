@@ -1,0 +1,1 @@
+A SUPPRIMER chez toi : solima-api/database/migrations/2027_01_01_000001_add_media_fields_to_news_posts_table.php (remplacee par 2026_12_09_000007_...)
