@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch, dashboardPathForRoles, type AuthUser } from "@/lib/api";
 import AdminUserManager from "@/components/dashboard/AdminUserManager";
 import ContentManager from "@/components/dashboard/ContentManager";
+import PledgeManager from "@/components/dashboard/PledgeManager";
 import { Icon, type IconName } from "@/components/icons";
 
 type Mission = { id: number; title: string; location: string; status: string; starts_on: string };
@@ -20,9 +21,9 @@ const CONTENT: NavItem = { label: "Contenus", href: "#contenu", icon: "file" };
 const DOCS: NavItem = { label: "Documents", href: "/transparence", icon: "file" };
 
 const ROLE_INFO: Record<string, { label: string; description: string; nav: NavItem[] }> = {
-  admin: { label: "Administrateur", description: "Pilotage des accès, des demandes partenaires et de l’activité de SOLIMA.", nav: [DASH, { label: "Demandes partenaires", href: "#partenaires", icon: "handshake" }, { label: "Utilisateurs", href: "#comptes", icon: "users" }, CONTENT, MISSIONS] },
+  admin: { label: "Administrateur", description: "Pilotage des accès, des demandes partenaires et de l’activité de SOLIMA.", nav: [DASH, { label: "Demandes partenaires", href: "#partenaires", icon: "handshake" }, { label: "Utilisateurs", href: "#comptes", icon: "users" }, { label: "Dons", href: "#dons", icon: "wallet" }, CONTENT, MISSIONS] },
   dg: { label: "Directeur Général", description: "Suivi stratégique des missions, des résultats et des activités de l’association.", nav: [DASH, MISSIONS, DOCS] },
-  tresoriere: { label: "Trésorière", description: "Suivi des dons enregistrés et de la situation financière disponible.", nav: [DASH, MISSIONS, DOCS] },
+  tresoriere: { label: "Trésorière", description: "Suivi des dons enregistrés et de la situation financière disponible.", nav: [DASH, { label: "Dons", href: "#dons", icon: "wallet" }, MISSIONS, DOCS] },
   secretaire: { label: "Secrétaire", description: "Suivi des missions, des contenus publiés et des documents de l’association.", nav: [DASH, CONTENT, MISSIONS] },
   partenaire: { label: "Partenaire", description: "Accès aux informations et aux missions partagées avec les partenaires validés.", nav: [DASH, MISSIONS, DOCS] },
 };
@@ -111,7 +112,7 @@ export default function RoleDashboard({ role }: { role: keyof typeof ROLE_INFO }
     { label: "Bénéficiaires", value: stats?.beneficiaries_total ?? 0, hint: "Dossiers enregistrés", icon: "users", tone: "blue", visible: role !== "tresoriere" },
     { label: "Dons confirmés", value: fcfa(stats?.donations_paid), hint: "Somme des dons approuvés", icon: "wallet", tone: "green", visible: ["admin", "dg", "tresoriere"].includes(role) },
     { label: "Demandes partenaires", value: stats?.partner_applications_pending ?? "—", hint: "En attente de décision", icon: "handshake", tone: "red", visible: role === "admin" },
-    { label: "Dons en attente", value: stats?.donations_pending ?? "—", hint: "Transactions non confirmées", icon: "calendar", tone: "red", visible: role === "tresoriere" },
+    { label: "Dons à traiter", value: stats?.donations_pending ?? "—", hint: "Promesses non confirmées", icon: "calendar", tone: "red", visible: role === "tresoriere" },
   ];
 
   return <div className="min-h-screen bg-[#eef1f6] lg:flex">
@@ -178,6 +179,7 @@ export default function RoleDashboard({ role }: { role: keyof typeof ROLE_INFO }
         </div>
 
         {role === "admin" && <section id="partenaires" className={`${panel} mt-5 scroll-mt-4`}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold text-[#081226]">Demandes de partenariat</h2><p className="mt-1 text-sm text-slate-500">Les comptes restent désactivés jusqu’à validation administrative.</p></div><span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-solima-red">{applications.filter((item) => item.status === "received").length} en attente</span></div><div className="mt-5 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-500"><th className="py-3 pr-4">Organisation / contact</th><th className="py-3 pr-4">E-mail</th><th className="py-3 pr-4">Pays</th><th className="py-3 pr-4">Statut</th><th className="py-3">Décision</th></tr></thead><tbody>{applications.map((item) => <tr key={item.id} className="border-b border-slate-50"><td className="py-3 pr-4 font-semibold text-slate-800">{item.full_name}</td><td className="py-3 pr-4 text-slate-600">{item.email}</td><td className="py-3 pr-4 text-slate-600">{item.country ?? "—"}</td><td className="py-3 pr-4"><span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">{item.status === "received" ? "En attente" : item.status}</span></td><td className="py-3">{item.status === "received" ? <div className="flex gap-2"><button onClick={() => void moderate(item.id, "accepted")} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">Valider</button><button onClick={() => void moderate(item.id, "rejected")} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600">Refuser</button></div> : <span className="text-xs text-slate-400">Traité</span>}</td></tr>)}{!applications.length && <tr><td colSpan={5} className="py-8 text-center text-slate-500">Aucune demande partenaire enregistrée.</td></tr>}</tbody></table></div></section>}
+        {(role === "admin" || role === "tresoriere") && <PledgeManager onChange={() => void load()} />}
         {role === "admin" && <div id="comptes" className="scroll-mt-4"><AdminUserManager /></div>}
         {(role === "admin" || role === "secretaire") && <div id="contenu" className="scroll-mt-4"><ContentManager /></div>}
 

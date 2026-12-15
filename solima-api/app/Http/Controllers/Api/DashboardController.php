@@ -31,7 +31,7 @@ class DashboardController extends Controller
                 'missions_active' => Mission::where('status', 'ongoing')->count(),
                 'beneficiaries_total' => Beneficiary::count(),
                 'donations_paid' => $isFinance ? Donation::where('status', 'approved')->sum('amount') : null,
-                'donations_pending' => $isFinance ? Donation::where('status', 'pending')->count() : null,
+                'donations_pending' => $isFinance ? Donation::whereIn('status', ['pending', 'pledged'])->count() : null,
                 'partner_applications_pending' => $isAdmin ? VolunteerApplication::where('type', 'partner')->where('status', 'received')->count() : null,
                 'volunteer_applications_pending' => $isAdmin ? VolunteerApplication::where('type', 'volunteer')->where('status', 'received')->count() : null,
             ],

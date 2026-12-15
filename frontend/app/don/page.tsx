@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import PledgeForm from "@/components/PledgeForm";
 import Reveal from "@/components/Reveal";
 import { Icon, type IconName } from "@/components/icons";
 
@@ -7,9 +8,6 @@ export const metadata = {
   title: "Soutenir SOLIMA",
   description: "Don financier, don matériel ou don de temps : découvrir les façons de soutenir les missions médicales de SOLIMA.",
 };
-
-// Le paiement en ligne n'est pas encore branché (l'API répond 503) : passez à true une fois FedaPay/Kkiapay configuré.
-const ONLINE_PAYMENT_READY = false;
 
 type Way = {
   id: string; title: string; tagline: string; icon: IconName; image: string; alt: string;
@@ -22,7 +20,7 @@ const WAYS: Way[] = [
     id: "don-financier", title: "Don financier", tagline: "Un soutien précieux pour nos missions.", icon: "coins",
     image: "/images/hero-3.jpg", alt: "Enfant souriant accompagné par SOLIMA",
     points: ["Financer les actions médicales", "Soutenir les projets de santé", "Contribuer aux missions au Bénin"],
-    cta: { label: "Faire un don en ligne", href: "#don-financier" },
+    cta: { label: "Faire une promesse de don", href: "#don-financier" },
   },
   {
     id: "don-materiel", title: "Don matériel", tagline: "Équipez nos équipes sur le terrain.", icon: "briefcase-medical",
@@ -109,7 +107,8 @@ export default function DonPage() {
 
           <div className="mt-12 space-y-6">
             {WAYS.map((w, i) => {
-              const offline = w.id === "don-financier" && !ONLINE_PAYMENT_READY;
+              // Pas de paiement en ligne : le don financier passe par une promesse que la trésorerie finalise.
+              const pledge = w.id === "don-financier";
               return (
                 <Reveal key={w.id} delay={i * 100}>
                   <article id={w.id} className={`group grid scroll-mt-24 overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-card transition duration-300 hover:shadow-xl ${i % 2 ? "md:grid-cols-[3fr_2fr]" : "md:grid-cols-[2fr_3fr]"}`}>
@@ -134,21 +133,11 @@ export default function DonPage() {
                           </li>
                         ))}
                       </ul>
-                      {offline ? (
-                        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                          <span aria-disabled="true" className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-solima-red/50 px-5 py-3 text-sm font-bold text-white">
-                            <Icon name="clock" className="h-4 w-4" /> Don en ligne bientôt disponible
-                          </span>
-                          <Link href="/contact" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0b1730] hover:text-solima-red">
-                            Donner dès maintenant : nous contacter <Icon name="arrow-right" className="h-4 w-4" />
-                          </Link>
-                        </div>
-                      ) : (
+                      {pledge ? <PledgeForm /> : (
                         <Link href={w.cta.href} className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-solima-red px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-solima-redDark">
                           {w.cta.label} <Icon name="arrow-right" className="h-4 w-4" />
                         </Link>
                       )}
-                      {offline && <p className="mt-3 text-xs text-slate-500">Le paiement par carte et Mobile Money est en cours de mise en place : aucun paiement n’est demandé sur ce site.</p>}
                     </div>
                   </article>
                 </Reveal>

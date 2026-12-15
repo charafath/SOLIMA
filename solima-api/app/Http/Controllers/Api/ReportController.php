@@ -114,7 +114,7 @@ class ReportController extends Controller
             . "<tr><td>Dossiers patients enregistrés</td><td><strong>{$patientsCount}</strong></td></tr>"
             . "<tr><td>Missions répertoriées</td><td><strong>{$missionsCount}</strong></td></tr>"
             . "<tr><td>Références pharmaceutiques en stock</td><td><strong>{$stockCount}</strong></td></tr>"
-            . "<tr><td>Dons Mobile Money validés</td><td><strong>" . number_format($donationsSum, 0, ',', ' ') . " XOF</strong></td></tr>"
+            . "<tr><td>Dons validés</td><td><strong>" . number_format($donationsSum, 0, ',', ' ') . " XOF</strong></td></tr>"
             . "</table></body></html>";
 
         if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
@@ -126,7 +126,7 @@ class ReportController extends Controller
             "Dossiers patients enregistres : {$patientsCount}",
             "Missions repertoriees : {$missionsCount}",
             "References en stock : {$stockCount}",
-            "Dons Mobile Money valides : {$donationsSum} XOF",
+            "Dons valides : {$donationsSum} XOF",
         ];
         $pdf = $this->buildSimplePdf($lines);
 

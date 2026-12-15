@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Donation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class DonationController extends Controller
 {
@@ -20,6 +21,45 @@ class DonationController extends Controller
         return response()->json([
             'message' => 'Les paiements en ligne SOLIMA ne sont pas encore configurés. Aucun don n’a été débité.',
         ], 503);
+    }
+
+    /** Promesse de don sans paiement en ligne : SOLIMA recontacte le donateur, rien n'est débité. */
+    public function pledge(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:500', 'max:100000000'],
+            'donor_name' => ['required', 'string', 'max:120'],
+            'donor_email' => ['required', 'email', 'max:160'],
+            'donor_phone' => ['nullable', 'string', 'max:30'],
+            'consent_given' => ['accepted'],
+        ]);
+
+        $donation = Donation::create($data + [
+            'reference' => (string) Str::uuid(),
+            'provider' => 'promesse',
+            'currency' => 'XOF',
+            'status' => 'pledged',
+            'consent_given' => true,
+        ]);
+
+        return response()->json([
+            'reference' => $donation->reference,
+            'message' => 'Merci ! Votre promesse de don est enregistrée : notre trésorerie vous recontacte pour finaliser votre don.',
+        ], 201);
+    }
+
+    /** Trésorerie : une promesse est confirmée (fonds reçus) ou annulée. */
+    public function settle(Request $request, Donation $donation): JsonResponse
+    {
+        $data = $request->validate(['status' => ['required', 'in:approved,canceled']]);
+        abort_unless($donation->status === 'pledged', 422, 'Seules les promesses en attente peuvent être traitées.');
+
+        $donation->update([
+            'status' => $data['status'],
+            'paid_at' => $data['status'] === 'approved' ? now() : null,
+        ]);
+
+        return response()->json($donation->only(['id', 'reference', 'status', 'paid_at']));
     }
 
     public function show(string $reference): JsonResponse

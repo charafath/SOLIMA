@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Api\AdminUserController;
@@ -25,6 +24,7 @@ Route::get('/public/documents', [PublicContentController::class, 'documents']);
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/donations', [DonationController::class, 'store']);
+    Route::post('/donations/pledge', [DonationController::class, 'pledge']);
     Route::post('/volunteer-applications', [VolunteerApplicationController::class, 'store']);
 
     // Inscription publique des partenaires
@@ -89,7 +89,9 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
         ->middleware('role:Super-Admin|administrateur');
     
     Route::get('/donations', [DonationController::class, 'index'])
-        ->middleware('role:Super-Admin|Coordinateur Mission');
+        ->middleware('role:Super-Admin|Coordinateur Mission|administrateur|tresoriere');
+    Route::patch('/donations/{donation}/settle', [DonationController::class, 'settle'])
+        ->middleware('role:Super-Admin|administrateur|tresoriere');
 
     Route::get('/reports/csv/{type}', [ReportController::class, 'exportCsv'])
         ->middleware('role:Super-Admin|Coordinateur Mission|Logisticien');
