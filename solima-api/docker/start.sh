@@ -3,9 +3,19 @@
 set -e
 
 PORT="${PORT:-10000}"
+
+# Render génère APP_KEY (32 octets en base64, stable entre déploiements) sans le préfixe attendu par Laravel.
+# Cette clé ne doit jamais changer : elle chiffre les données médicales.
+case "$APP_KEY" in
+  base64:*) ;;
+  "") echo "APP_KEY manquante" >&2; exit 1 ;;
+  *) export APP_KEY="base64:$APP_KEY" ;;
+esac
 sed -i "s/Listen 80/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -i "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
+# Photos sur le disque local (tant que R2 n'est pas configuré) : lien public/storage.
+php artisan storage:link --force >/dev/null 2>&1 || true
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

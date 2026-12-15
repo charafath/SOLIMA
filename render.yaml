@@ -1,10 +1,10 @@
 # Render Blueprint : API Laravel (Docker) + PostgreSQL.
-# Render > New > Blueprint > ce dépôt. Les valeurs « sync: false » sont demandées à la création (jamais dans Git).
+# Render > New > Blueprint > dépôt SOLIMA. Seules 3 valeurs sont demandées (sync: false).
 databases:
   - name: solima-db
     databaseName: solima
     user: solima
-    plan: free # gratuit = supprimée après 30 jours : passer à « basic-256mb » avant la vraie mise en production
+    plan: free # gratuit = supprimée après 30 jours : passer à « basic-256mb » pour la vraie production
     region: frankfurt
 
 services:
@@ -14,79 +14,53 @@ services:
     rootDir: solima-api
     dockerfilePath: ./Dockerfile
     region: frankfurt
-    plan: free # gratuit = mise en veille après 15 min sans visite (réveil ~1 min) ; « starter » pour la production
+    plan: free # gratuit = veille après 15 min sans visite (réveil ~1 min)
     healthCheckPath: /up
     envVars:
+      # --- À saisir ---
+      - key: SOLIMA_ADMIN_EMAIL # votre adresse : compte administrateur créé au 1er démarrage
+        sync: false
+      - key: SOLIMA_ADMIN_PASSWORD # provisoire, 12 caractères min. ; changement exigé à la 1re connexion
+        sync: false
+      - key: FRONTEND_URL # adresse Vercel, ex. https://solima.vercel.app (peut être ajoutée après)
+        sync: false
+      # --- Automatique ---
+      - key: APP_KEY # générée par Render, stable : ne jamais la modifier (chiffre les données médicales)
+        generateValue: true
+      - key: DB_URL
+        fromDatabase:
+          name: solima-db
+          property: connectionString
+      - key: DB_CONNECTION
+        value: pgsql
       - key: APP_NAME
         value: SOLIMA
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
         value: "false"
-      - key: APP_KEY # php artisan key:generate --show (valeur complète « base64:… »)
-        sync: false
-      - key: APP_URL # https://solima-api.onrender.com (adresse donnée par Render)
-        sync: false
-      - key: FRONTEND_URL # https://<projet>.vercel.app (plusieurs adresses : séparées par des virgules)
-        sync: false
       - key: APP_LOCALE
         value: fr
       - key: APP_FALLBACK_LOCALE
         value: fr
       - key: LOG_CHANNEL
         value: stderr
-      - key: DB_CONNECTION
-        value: pgsql
-      - key: DB_URL
-        fromDatabase:
-          name: solima-db
-          property: connectionString
       - key: SESSION_DRIVER
         value: database
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: database
-      # Fichiers (photos, CV, documents) : stockage S3 / Cloudflare R2 obligatoire, le disque Render est effacé à chaque déploiement.
+      # Fichiers sur le disque du serveur pour démarrer. ATTENTION : effacés à chaque redéploiement.
+      # Pour les conserver : stockage R2 (voir docs/DEPLOIEMENT.md), puis MEDIA_DISK=s3, VOLUNTEER_DISK=s3_private.
       - key: MEDIA_DISK
-        value: s3
-      - key: VOLUNTEER_DISK # CV et diplômes : bucket privé
-        value: s3_private
+        value: public
+      - key: VOLUNTEER_DISK
+        value: local
       - key: FILESYSTEM_DISK
-        value: s3_private
-      - key: AWS_ACCESS_KEY_ID
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
-      - key: AWS_DEFAULT_REGION
-        value: auto
-      - key: AWS_BUCKET # bucket PUBLIC : photos et documents de transparence
-        sync: false
-      - key: AWS_PRIVATE_BUCKET # bucket PRIVÉ : CV et diplômes (jamais d'accès public)
-        sync: false
-      - key: AWS_ENDPOINT # R2 : https://<compte>.r2.cloudflarestorage.com
-        sync: false
-      - key: AWS_URL # URL publique du bucket (photos visibles sur le site)
-        sync: false
-      - key: AWS_USE_PATH_STYLE_ENDPOINT
-        value: "true"
-      # E-mails : rester sur « log » tant que Brevo n'est pas configuré et testé (aucun envoi réel).
+        value: local
+      # E-mails écrits dans les journaux Render, aucun envoi réel tant que Brevo n'est pas configuré.
       - key: MAIL_MAILER
         value: log
-      - key: BREVO_API_KEY
-        sync: false
-      - key: MAIL_FROM_ADDRESS
-        sync: false
       - key: MAIL_FROM_NAME
         value: SOLIMA
-      - key: SOLIMA_ADMIN_NOTIFY_EMAIL
-        sync: false
-      # Premier administrateur créé au premier démarrage (mot de passe à changer à la 1re connexion).
-      - key: SOLIMA_ADMIN_EMAIL
-        sync: false
-      - key: SOLIMA_ADMIN_PASSWORD
-        sync: false
-      - key: FEDAPAY_WEBHOOK_SECRET
-        sync: false
-      - key: KKIAPAY_WEBHOOK_SECRET
-        sync: false
