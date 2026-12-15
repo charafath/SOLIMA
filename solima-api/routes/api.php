@@ -3,6 +3,7 @@
 
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContentAdminController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\BeneficiaryController;
 use App\Http\Controllers\Api\DonationController;
@@ -40,6 +41,16 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
     Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
     Route::post('/admin/users', [AdminUserController::class, 'store'])
         ->middleware('role:Super-Admin|administrateur');
+
+    // Contenu public du site : administration et secrétariat.
+    Route::middleware('role:Super-Admin|administrateur|secretaire')->prefix('admin/content')->group(function () {
+        Route::get('/', [ContentAdminController::class, 'index']);
+        Route::put('/counters/{key}', [ContentAdminController::class, 'updateCounter']);
+        Route::post('/documents', [ContentAdminController::class, 'storeDocument']);
+        Route::delete('/documents/{document}', [ContentAdminController::class, 'destroyDocument']);
+        Route::patch('/missions/{mission}', [ContentAdminController::class, 'toggleMission']);
+        Route::patch('/news/{post}', [ContentAdminController::class, 'toggleNews']);
+    });
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::post('/sync/push', [SyncController::class, 'push'])
@@ -60,7 +71,7 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
     Route::get('/missions', [MissionController::class, 'index'])
         ->middleware('role:Super-Admin|Coordinateur Mission|Personnel Médical|Logisticien');
     Route::post('/missions', [MissionController::class, 'store'])
-        ->middleware('role:Super-Admin|Coordinateur Mission');
+        ->middleware('role:Super-Admin|Coordinateur Mission|administrateur|secretaire');
     Route::post('/missions/{mission}/volunteers', [MissionController::class, 'assignVolunteer'])
         ->middleware('role:Super-Admin|Coordinateur Mission');
 

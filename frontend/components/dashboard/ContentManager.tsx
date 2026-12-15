@@ -1,0 +1,136 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { apiFetch, errorMessage } from "@/lib/api";
+import MediaPublishForm from "@/components/MediaPublishForm";
+
+type Content = {
+  counters: { key: string; label: string; value: number }[];
+  documents: { id: number; title: string; category: string; year: number | null; file_path: string }[];
+  missions: { id: number; title: string; location: string; starts_on: string; status: string; is_public: boolean }[];
+  news: { id: number; title: string; is_published: boolean; published_at: string | null }[];
+};
+
+const card = "mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+const input = "mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-[#c81e1e]";
+const label = "text-sm font-semibold text-slate-700";
+const primary = "rounded-xl bg-[#c81e1e] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-red-800 disabled:opacity-60";
+const small = "rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50";
+const STATUS: Record<string, string> = { planned: "Prévue", ongoing: "En cours", done: "Terminée" };
+
+function Badge({ on }: { on: boolean }) {
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${on ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{on ? "Publié" : "Masqué"}</span>;
+}
+
+/** Gestion du contenu public : compteurs, documents de transparence, missions et actualités. */
+export default function ContentManager() {
+  const [content, setContent] = useState<Content | null>(null);
+  const [counterDraft, setCounterDraft] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const data = await apiFetch<Content>("/admin/content");
+      setContent(data);
+      setCounterDraft(Object.fromEntries(data.counters.map((c) => [c.key, String(c.value)])));
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, "Chargement du contenu impossible.") }); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function run(action: () => Promise<unknown>, success: string) {
+    setBusy(true); setMessage(null);
+    try { await action(); setMessage({ ok: true, text: success }); await load(); return true; }
+    catch (err) { setMessage({ ok: false, text: errorMessage(err, "L’opération a échoué.") }); return false; }
+    finally { setBusy(false); }
+  }
+
+  const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) });
+
+  async function addDocument(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const ok = await run(() => apiFetch("/admin/content/documents", { method: "POST", body: new FormData(form) }), "Document publié sur la page transparence.");
+    if (ok) form.reset();
+  }
+
+  async function addMission(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    const ok = await run(() => apiFetch("/missions", json("POST", { ...data, is_public: data.is_public === "on" })), "Mission enregistrée.");
+    if (ok) form.reset();
+  }
+
+  return <>
+    {message && <p role={message.ok ? "status" : "alert"} className={`mt-6 rounded-xl border p-3 text-sm ${message.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{message.text}</p>}
+
+    <section className={card}>
+      <p className="text-xs font-bold uppercase tracking-[.16em] text-solima-red">Contenu du site</p>
+      <h2 className="mt-2 text-lg font-extrabold text-[#081226]">Chiffres d’impact</h2>
+      <p className="mt-1 text-sm text-slate-500">Affichés sur la page d’accueil.</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        {content?.counters.map((c) => <form key={c.key} onSubmit={(e) => { e.preventDefault(); void run(() => apiFetch(`/admin/content/counters/${c.key}`, json("PUT", { value: Number(counterDraft[c.key]) })), `« ${c.label} » mis à jour.`); }} className="flex items-end gap-2">
+          <label className={`${label} flex-1`}>{c.label}<input type="number" min={0} required value={counterDraft[c.key] ?? ""} onChange={(e) => setCounterDraft({ ...counterDraft, [c.key]: e.target.value })} className={input} /></label>
+          <button disabled={busy} className={small}>Enregistrer</button>
+        </form>)}
+      </div>
+    </section>
+
+    <section className={card}>
+      <h2 className="text-lg font-extrabold text-[#081226]">Documents de transparence</h2>
+      <form onSubmit={addDocument} className="mt-5 grid gap-4 md:grid-cols-2">
+        <label className={`${label} md:col-span-2`}>Titre<input name="title" required maxLength={200} className={input} placeholder="Rapport moral 2026" /></label>
+        <label className={label}>Catégorie<select name="category" className={`${input} bg-white`}><option value="rapport_moral">Rapport moral</option><option value="bilan_financier">Bilan financier</option><option value="statuts">Statuts</option></select></label>
+        <label className={label}>Année<input name="year" type="number" min={2000} max={2100} className={input} /></label>
+        <label className={`${label} md:col-span-2`}>Fichier PDF (20 Mo max.)<input name="file" type="file" accept="application/pdf" required className={input} /></label>
+        <div className="md:col-span-2"><button disabled={busy} className={primary}>Publier le document</button></div>
+      </form>
+      <ul className="mt-6 divide-y divide-slate-100">
+        {content?.documents.map((d) => <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+          <a href={d.file_path} target="_blank" rel="noreferrer" className="font-semibold text-slate-800 hover:underline">{d.title}{d.year ? ` (${d.year})` : ""}</a>
+          <button onClick={() => { if (confirm(`Supprimer « ${d.title} » ?`)) void run(() => apiFetch(`/admin/content/documents/${d.id}`, { method: "DELETE" }), "Document supprimé."); }} disabled={busy} className={small}>Supprimer</button>
+        </li>)}
+        {content && !content.documents.length && <li className="py-3 text-sm text-slate-500">Aucun document.</li>}
+      </ul>
+    </section>
+
+    <section className={card}>
+      <h2 className="text-lg font-extrabold text-[#081226]">Missions</h2>
+      <form onSubmit={addMission} className="mt-5 grid gap-4 md:grid-cols-2">
+        <label className={label}>Titre<input name="title" required maxLength={180} className={input} /></label>
+        <label className={label}>Lieu<input name="location" required maxLength={120} className={input} /></label>
+        <label className={label}>Structure d’accueil<input name="host_structure" maxLength={180} className={input} /></label>
+        <label className={label}>Statut<select name="status" className={`${input} bg-white`}><option value="planned">Prévue</option><option value="ongoing">En cours</option><option value="done">Terminée</option></select></label>
+        <label className={label}>Début<input name="starts_on" type="date" required className={input} /></label>
+        <label className={label}>Fin<input name="ends_on" type="date" required className={input} /></label>
+        <label className={`${label} md:col-span-2`}>Résumé<textarea name="summary" maxLength={3000} rows={3} className={input} /></label>
+        <label className="flex items-center gap-2 text-sm text-slate-700"><input name="is_public" type="checkbox" defaultChecked /> Visible sur le site</label>
+        <div className="md:col-span-2"><button disabled={busy} className={primary}>Ajouter la mission</button></div>
+      </form>
+      <ul className="mt-6 divide-y divide-slate-100">
+        {content?.missions.map((m) => <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+          <span><span className="font-semibold text-slate-800">{m.title}</span> <span className="text-slate-500">· {m.location} · {STATUS[m.status] ?? m.status}</span></span>
+          <span className="flex items-center gap-2"><Badge on={m.is_public} /><button onClick={() => void run(() => apiFetch(`/admin/content/missions/${m.id}`, json("PATCH", { is_public: !m.is_public })), m.is_public ? "Mission masquée." : "Mission publiée.")} disabled={busy} className={small}>{m.is_public ? "Masquer" : "Publier"}</button></span>
+        </li>)}
+        {content && !content.missions.length && <li className="py-3 text-sm text-slate-500">Aucune mission.</li>}
+      </ul>
+    </section>
+
+    <section className={card}>
+      <h2 className="text-lg font-extrabold text-[#081226]">Actualités</h2>
+      <div className="mt-5"><MediaPublishForm onCreated={() => void load()} /></div>
+      <ul className="mt-6 divide-y divide-slate-100">
+        {content?.news.map((n) => <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+          <span className="font-semibold text-slate-800">{n.title}</span>
+          <span className="flex items-center gap-2"><Badge on={n.is_published} />
+            <button onClick={() => void run(() => apiFetch(`/admin/content/news/${n.id}`, json("PATCH", { is_published: !n.is_published })), n.is_published ? "Actualité masquée." : "Actualité publiée.")} disabled={busy} className={small}>{n.is_published ? "Masquer" : "Publier"}</button>
+            <button onClick={() => { if (confirm(`Supprimer « ${n.title} » et ses images ?`)) void run(() => apiFetch(`/media-posts/${n.id}`, { method: "DELETE" }), "Actualité supprimée."); }} disabled={busy} className={small}>Supprimer</button>
+          </span>
+        </li>)}
+        {content && !content.news.length && <li className="py-3 text-sm text-slate-500">Aucune actualité.</li>}
+      </ul>
+    </section>
+  </>;
+}

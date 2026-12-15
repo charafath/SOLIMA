@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/public/media-feed', [NewsMediaController::class, 'index']);
 
 // Publication : réservée aux membres connectés de l'équipe (token Sanctum + rôle).
-Route::middleware(['auth:sanctum', 'throttle:30,1', 'role:Super-Admin|Coordinateur Mission|Personnel Médical|Logisticien'])
+Route::middleware(['auth:sanctum', 'throttle:30,1', 'role:Super-Admin|Coordinateur Mission|Personnel Médical|Logisticien|administrateur|secretaire'])
     ->post('/media-posts', [NewsMediaController::class, 'store']);
 
 // Suppression : coordination uniquement.
-Route::middleware(['auth:sanctum', 'throttle:30,1', 'role:Super-Admin|Coordinateur Mission'])
+Route::middleware(['auth:sanctum', 'throttle:30,1', 'role:Super-Admin|Coordinateur Mission|administrateur|secretaire'])
     ->delete('/media-posts/{post}', [NewsMediaController::class, 'destroy']);

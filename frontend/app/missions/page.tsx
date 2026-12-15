@@ -19,30 +19,8 @@ type Mission = {
 };
 
 
-const FALLBACK_MISSIONS: Mission[] = [
-  {
-    id: 1,
-    title: "Mission Pluridisciplinaire & Appareillage — Borgou",
-    location: "Parakou & Tchaourou, Bénin",
-    host_structure: "Centre de Promotion Sociale des Aveugles & dispensaires partenaires",
-    starts_on: "2027-02-15",
-    ends_on: "2027-03-01",
-    status: "planned",
-    summary:
-      "Déploiement d'une équipe de médecins, kinésithérapeutes et infirmiers avec dotation de matériel orthopédique et pharmaceutique.",
-  },
-  {
-    id: 2,
-    title: "Mission Soins Primaires & Kinésithérapie — Parakou",
-    location: "Parakou, Bénin",
-    host_structure: "Centre de Promotion Sociale des Aveugles de Parakou",
-    starts_on: "2026-10-12",
-    ends_on: "2026-10-26",
-    status: "done",
-    summary:
-      "Consultations de médecine générale, dépistages ophtalmologiques et 240 séances de rééducation fonctionnelle réalisées.",
-  },
-];
+// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
+const FALLBACK_MISSIONS: Mission[] = [];
 
 async function getMissions(): Promise<Mission[]> {
   try {
@@ -77,6 +55,7 @@ export default async function MissionsPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid gap-6 md:grid-cols-2">
+          {!missions.length && <p className="text-sm text-gray-500">Aucune mission publiée pour le moment.</p>}
           {missions.map((m) => {
             const isDone = m.status === "done";
             return (

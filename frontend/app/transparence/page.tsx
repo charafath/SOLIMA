@@ -15,29 +15,8 @@ type PublicDoc = {
 };
 
 
-const FALLBACK_DOCS: PublicDoc[] = [
-  {
-    id: 1,
-    title: "Statuts officiels de l'association SOLIMA (Mai 2025)",
-    category: "statuts",
-    year: 2025,
-    file_path: "/docs/statuts-solima-2025.pdf",
-  },
-  {
-    id: 2,
-    title: "Rapport moral et bilan de terrain — Parakou 2026",
-    category: "rapport_moral",
-    year: 2026,
-    file_path: "/docs/rapport-moral-2026.pdf",
-  },
-  {
-    id: 3,
-    title: "Bilan financier annuel certifié 2026",
-    category: "bilan_financier",
-    year: 2026,
-    file_path: "/docs/bilan-financier-2026.pdf",
-  },
-];
+// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
+const FALLBACK_DOCS: PublicDoc[] = [];
 
 const LABELS: Record<string, string> = {
   statuts: "Statuts",
@@ -78,6 +57,7 @@ export default async function TransparencePage() {
 
       <section className="mx-auto max-w-5xl px-4 py-14">
         <div className="space-y-4">
+          {!docs.length && <p className="text-sm text-gray-500">Aucun document publié pour le moment.</p>}
           {docs.map((doc) => (
             <div
               key={doc.id}

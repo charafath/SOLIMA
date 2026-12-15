@@ -33,16 +33,20 @@ class RolesAndCountersSeeder extends Seeder
         );
         $admin->assignRole('Super-Admin');
 
+        // Compteurs à zéro partout ; les valeurs réelles se saisissent depuis le tableau de bord.
         $counters = [
-            ['key' => 'patients', 'label' => 'Patients soignés', 'position' => 1, 'value' => 420],
-            ['key' => 'sessions', 'label' => 'Séances de rééducation', 'position' => 2, 'value' => 680],
-            ['key' => 'missions', 'label' => 'Missions réalisées', 'position' => 3, 'value' => 5],
+            ['key' => 'patients', 'label' => 'Patients soignés', 'position' => 1, 'value' => 0],
+            ['key' => 'sessions', 'label' => 'Séances de rééducation', 'position' => 2, 'value' => 0],
+            ['key' => 'missions', 'label' => 'Missions réalisées', 'position' => 3, 'value' => 0],
         ];
         foreach ($counters as $c) {
-            DB::table('impact_counters')->updateOrInsert(
-                ['key' => $c['key']],
-                $c + ['created_at' => now(), 'updated_at' => now()]
-            );
+            // insertOrIgnore : ne jamais écraser un chiffre déjà saisi par l'administration.
+            DB::table('impact_counters')->insertOrIgnore($c + ['created_at' => now(), 'updated_at' => now()]);
+        }
+
+        // Missions, actualités et documents ci-dessous = simulations : jamais en production.
+        if (! app()->environment('local', 'testing')) {
+            return;
         }
 
         DB::table('missions')->updateOrInsert(

@@ -2,11 +2,8 @@ import { SERVER_API_URL } from "@/lib/server-api";
 type Counter = { key: string; label: string; value: number };
 
 
-const FALLBACK: Counter[] = [
-  { key: "patients", label: "Patients soignés", value: 420 },
-  { key: "sessions", label: "Séances de rééducation", value: 680 },
-  { key: "missions", label: "Missions réalisées", value: 5 },
-];
+// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
+const FALLBACK: Counter[] = [];
 
 const DESCRIPTIONS: Record<string, string> = {
   patients: "Consultations gratuites et suivi médical sur le terrain",
@@ -27,6 +24,7 @@ async function getCounters(): Promise<Counter[]> {
 
 export default async function ImpactCounters() {
   const counters = await getCounters();
+  if (!counters.length) return null;
 
   return (
     <section aria-labelledby="impact-title" className="border-y border-slate-200/80 bg-solima-pearl">

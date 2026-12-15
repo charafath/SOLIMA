@@ -3,12 +3,8 @@ import { Icon, type IconName } from "../icons";
 
 type Counter = { key: string; label: string; value: number };
 
-// Valeurs de repli si l'API est injoignable ; les vrais chiffres viennent de la table `counters` (modifiables en base).
-const FALLBACK: Counter[] = [
-  { key: "patients", label: "Patients", value: 420 },
-  { key: "sessions", label: "Séances", value: 680 },
-  { key: "missions", label: "Missions", value: 5 },
-];
+// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
+const FALLBACK: Counter[] = [];
 
 async function getCounters(): Promise<Record<string, number>> {
   let list = FALLBACK;

@@ -13,41 +13,8 @@ export type NewsPost = {
 };
 
 
-const FALLBACK_NEWS: NewsPost[] = [
-  {
-    id: 1,
-    slug: "mission-parakou-centre-aveugles",
-    title: "Mission médicale et rééducation au Centre de Promotion Sociale des Aveugles de Parakou",
-    category: "Terrain",
-    location: "Parakou, Bénin",
-    excerpt:
-      "Consultations de médecine générale, dépistages visuels et séances de kinésithérapie menés auprès des pensionnaires et riverains.",
-    cover_image_url: null,
-    published_at: "2026-12-03",
-  },
-  {
-    id: 2,
-    slug: "dotation-materiel-orthopedique-benin",
-    title: "Acheminement d’un lot de matériel de rééducation et de consommables médicaux",
-    category: "Logistique",
-    location: "Cotonou & Parakou",
-    excerpt:
-      "Béquilles, attelles et trousses de soins primaires intégrés à notre inventaire terrain pour les prochaines interventions.",
-    cover_image_url: null,
-    published_at: "2026-11-21",
-  },
-  {
-    id: 3,
-    slug: "appel-benevoles-sante-2027",
-    title: "Ouverture des candidatures bénévoles pour les prochaines missions au Bénin",
-    category: "Recrutement",
-    location: "France & Bénin",
-    excerpt:
-      "Médecins généralistes, kinésithérapeutes et infirmiers peuvent désormais déposer leur dossier en ligne.",
-    cover_image_url: null,
-    published_at: "2026-11-10",
-  },
-];
+// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
+const FALLBACK_NEWS: NewsPost[] = [];
 
 async function getNews(): Promise<NewsPost[]> {
   try {
@@ -69,6 +36,7 @@ function formatDate(dateStr: string | null): string {
 
 export default async function NewsFeed() {
   const posts = await getNews();
+  if (!posts.length) return null;
 
   return (
     <section aria-labelledby="news-title" className="border-t border-slate-200/80 bg-solima-pearl">
