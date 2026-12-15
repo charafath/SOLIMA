@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import HideOnDashboard from "@/components/HideOnDashboard";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,9 +35,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${jakarta.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
-        <SiteHeader />
+        <HideOnDashboard><SiteHeader /></HideOnDashboard>
         <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <HideOnDashboard><SiteFooter /></HideOnDashboard>
       </body>
     </html>
   );

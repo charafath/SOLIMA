@@ -35,6 +35,7 @@ class DashboardController extends Controller
                 'partner_applications_pending' => $isAdmin ? VolunteerApplication::where('type', 'partner')->where('status', 'received')->count() : null,
                 'volunteer_applications_pending' => $isAdmin ? VolunteerApplication::where('type', 'volunteer')->where('status', 'received')->count() : null,
             ],
+            'missions_by_status' => Mission::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'recent_missions' => Mission::query()->latest()->limit(5)->get(['id', 'title', 'location', 'status', 'starts_on']),
             'recent_partner_applications' => $isAdmin
                 ? VolunteerApplication::where('type', 'partner')->latest()->limit(5)->get(['id', 'full_name', 'email', 'country', 'status', 'created_at'])
