@@ -1,7 +1,9 @@
 
 <?php
 
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\BeneficiaryController;
 use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\MissionController;
@@ -33,8 +35,11 @@ Route::get('/donations/{reference}', [DonationController::class, 'show']);
 Route::post('/webhooks/{provider}', [PaymentWebhookController::class, 'handle'])
     ->middleware('throttle:60,1');
 
-Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+    Route::post('/admin/users', [AdminUserController::class, 'store'])
+        ->middleware('role:Super-Admin|administrateur');
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::post('/sync/push', [SyncController::class, 'push'])
@@ -70,7 +75,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
 
     // Gestion des demandes partenaires
     Route::get('/partner-applications', [PartnerApplicationController::class, 'index'])
-        ->middleware('role:Super-Admin');
+        ->middleware('role:Super-Admin|administrateur');
     
     Route::get('/donations', [DonationController::class, 'index'])
         ->middleware('role:Super-Admin|Coordinateur Mission');
@@ -81,5 +86,5 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
         ->middleware('role:Super-Admin|Coordinateur Mission');
 });
 
-// Module mÃ©dias (photos, galeries, vidÃ©os)
+// Module médias (photos, galeries, vidéos)
 require __DIR__.'/media_routes.php';

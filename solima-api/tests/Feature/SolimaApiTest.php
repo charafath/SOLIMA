@@ -58,7 +58,7 @@ class SolimaApiTest extends TestCase
             'password' => 'MotDePasseTresSolide2026!',
             'password_confirmation' => 'MotDePasseTresSolide2026!',
             'consent_given' => true,
-        ])->assertCreated()->assertJsonPath('status', 'pending');
+        ])->assertCreated()->assertJsonPath('status', 'received');
 
         $partner = User::where('email', 'partenaire@example.org')->firstOrFail();
         $this->assertFalse($partner->is_active);

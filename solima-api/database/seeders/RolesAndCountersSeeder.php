@@ -12,7 +12,7 @@ class RolesAndCountersSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['Super-Admin', 'Coordinateur Mission', 'Personnel Médical', 'Logisticien'] as $name) {
+        foreach (['Super-Admin', 'Coordinateur Mission', 'Personnel Médical', 'Logisticien', 'administrateur', 'directeur_general', 'tresoriere', 'secretaire', 'partenaire'] as $name) {
             Role::findOrCreate($name, 'web');
         }
 

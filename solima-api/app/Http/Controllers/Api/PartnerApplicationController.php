@@ -63,13 +63,13 @@ class PartnerApplicationController extends Controller
                 ),
                 'consent_given' => true,
                 'consent_at' => now(),
-                'status' => 'pending',
+                'status' => 'received',
             ]);
         });
 
         return response()->json([
             'id' => $application->id,
-            'status' => 'pending',
+            'status' => 'received',
             'message' => 'Votre demande a été enregistrée. Votre accès sera activé après validation.',
         ], 201);
     }

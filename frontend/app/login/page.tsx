@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { apiFetch, errorMessage, saveAuth, type AuthUser } from "@/lib/api";
+import { apiFetch, dashboardPathForRoles, errorMessage, saveAuth, type AuthUser } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password, device_name: "solima-pwa" }),
       });
       saveAuth(res.token, res.user);
-      router.push("/terrain");
+      router.push(dashboardPathForRoles(res.user.roles));
     } catch (err) {
       setError(errorMessage(err, "Connexion impossible."));
     } finally {

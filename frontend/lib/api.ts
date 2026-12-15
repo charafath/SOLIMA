@@ -44,6 +44,16 @@ export function hasAnyRole(user: AuthUser | null, roles: string[]): boolean {
 }
 
 /** Erreur API typée : le code HTTP permet à l'interface de réagir (401 = reconnexion, 403 = rôle insuffisant, 422 = formulaire). */
+/** Page d'accueil d'un compte après connexion, selon son rôle ; les rôles terrain restent sur /terrain. */
+export function dashboardPathForRoles(roles: string[]): string {
+  if (roles.includes("administrateur") || roles.includes("Super-Admin")) return "/dashboard/admin";
+  if (roles.includes("directeur_general")) return "/dashboard/dg";
+  if (roles.includes("tresoriere")) return "/dashboard/tresoriere";
+  if (roles.includes("secretaire")) return "/dashboard/secretaire";
+  if (roles.includes("partenaire")) return "/dashboard/partenaire";
+  return "/terrain";
+}
+
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
