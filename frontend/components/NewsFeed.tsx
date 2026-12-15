@@ -1,96 +1,86 @@
+/* eslint-disable @next/next/no-img-element -- les visuels viennent du disque média (domaine variable), comme dans ActionMediaFeed */
 import Link from "next/link";
-
 import { SERVER_API_URL } from "@/lib/server-api";
-export type NewsPost = {
+import { getEmbedVideoUrl } from "./ActionMediaFeed";
+import { Icon } from "./icons";
+
+type NewsPost = {
   id: number;
-  slug: string;
   title: string;
-  category: string;
+  category: string | null;
   location: string | null;
   excerpt: string;
   cover_image_url: string | null;
+  media_type?: "image" | "video" | "gallery";
+  video_url?: string | null;
   published_at: string | null;
 };
 
-
-// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
-const FALLBACK_NEWS: NewsPost[] = [];
-
 async function getNews(): Promise<NewsPost[]> {
   try {
-    const res = await fetch(`${SERVER_API_URL}/public/news`, { next: { revalidate: 300 } });
-    if (!res.ok) return FALLBACK_NEWS;
-    const data = (await res.json()) as NewsPost[];
-    return data.length > 0 ? data : FALLBACK_NEWS;
+    const res = await fetch(`${SERVER_API_URL}/public/news`, { next: { revalidate: 60 } });
+    return res.ok ? ((await res.json()) as NewsPost[]) : [];
   } catch {
-    return FALLBACK_NEWS;
+    return [];
   }
 }
 
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return "Récent";
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "Récent";
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+function formatDate(value: string | null) {
+  return value ? new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
 }
 
+/** Visuel de la publication : photo, miniature YouTube, ou à défaut un fond de marque (jamais d'image cassée). */
+function visual(post: NewsPost): string | null {
+  if (post.cover_image_url) return post.cover_image_url;
+  const id = getEmbedVideoUrl(post.video_url)?.split("youtube-nocookie.com/embed/")[1];
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+}
+
+function NewsCard({ post, featured = false }: { post: NewsPost; featured?: boolean }) {
+  const img = visual(post);
+  const isVideo = post.media_type === "video";
+  return (
+    <Link href="/actions" className={`group flex overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${featured ? "flex-col lg:row-span-3" : "flex-col sm:flex-row"}`}>
+      <span className={`relative block shrink-0 overflow-hidden bg-gradient-to-br from-[#0b1730] to-solima-red ${featured ? "h-56 sm:h-72 lg:h-auto lg:min-h-[280px] lg:flex-1" : "h-40 sm:h-auto sm:w-40"}`}>
+        {img
+          ? <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          : <span className="absolute inset-0 grid place-items-center text-white/80"><Icon name="heart" className="h-10 w-10" /></span>}
+        {isVideo && <span className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full border-2 border-white bg-black/40 text-white backdrop-blur-sm"><Icon name="play" className="ml-0.5 h-5 w-5" /></span></span>}
+      </span>
+      <span className={`flex flex-1 flex-col ${featured ? "p-6" : "p-4"}`}>
+        <span className="flex flex-wrap items-center gap-2 text-xs">
+          {post.category && <span className="rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-solima-red">{post.category}</span>}
+          {post.location && <span className="flex items-center gap-1 text-slate-500"><Icon name="pin" className="h-3.5 w-3.5" />{post.location}</span>}
+        </span>
+        <span className={`mt-2 block font-bold leading-snug text-solima-ink group-hover:text-solima-red ${featured ? "text-xl" : "line-clamp-2 text-sm"}`}>{post.title}</span>
+        {post.excerpt && <span className={`mt-1.5 block text-slate-600 ${featured ? "text-sm leading-relaxed" : "line-clamp-2 text-xs"}`}>{post.excerpt}</span>}
+        <span className="mt-auto flex items-center justify-between pt-3 text-xs text-slate-400">
+          <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
+          {featured && <span className="font-semibold text-solima-red">Voir plus →</span>}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** Actualités de l'accueil : la mise en page s'adapte seule au nombre de publications (1 à 4). */
 export default async function NewsFeed() {
-  const posts = await getNews();
+  const posts = (await getNews()).slice(0, 4);
   if (!posts.length) return null;
+  const [first, ...rest] = posts;
 
   return (
-    <section aria-labelledby="news-title" className="border-t border-slate-200/80 bg-solima-pearl">
-      <div className="mx-auto max-w-6xl px-4 py-16">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="inline-block rounded-full border border-red-200/80 bg-red-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-solima-red">
-              Journal de terrain
-            </span>
-            <h2 id="news-title" className="mt-3 text-2xl font-extrabold tracking-tight text-solima-ink md:text-3xl">
-              Dernières actualités au Bénin
-            </h2>
-          </div>
-          <Link href="/missions" className="text-sm font-semibold text-solima-red hover:underline">
-            Voir toutes nos missions →
-          </Link>
+    <section aria-labelledby="news-title" className="mx-auto max-w-7xl px-4 py-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-solima-red">Journal de terrain</p>
+          <h2 id="news-title" className="mt-1 font-display text-2xl font-extrabold text-solima-ink sm:text-3xl">Actualités importantes</h2>
         </div>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {posts.slice(0, 3).map((post) => (
-            <article
-              key={post.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold text-solima-ink">
-                    {post.category}
-                  </span>
-                  {post.location && (
-                    <span className="font-medium text-slate-500">{post.location}</span>
-                  )}
-                </div>
-
-                <h3 className="mt-4 text-lg font-bold leading-snug text-solima-ink">
-                  {post.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-                <time dateTime={post.published_at ?? undefined}>
-                  {formatDate(post.published_at)}
-                </time>
-                <Link
-                  href="/missions"
-                  className="font-semibold text-solima-ink transition hover:text-solima-red"
-                >
-                  Lire la suite →
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <Link href="/actions" className="text-sm font-semibold text-solima-red hover:underline">Photos &amp; vidéos →</Link>
+      </div>
+      <div className={`mt-6 grid gap-5 ${rest.length ? "lg:grid-cols-2" : ""}`}>
+        <NewsCard post={first} featured />
+        {rest.map((post) => <NewsCard key={post.id} post={post} />)}
       </div>
     </section>
   );

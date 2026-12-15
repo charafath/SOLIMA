@@ -3,45 +3,47 @@ import { Icon, type IconName } from "../icons";
 
 type Counter = { key: string; label: string; value: number };
 
-// Aucune donnée inventée : si l'API est vide ou injoignable, la section reste vide.
-const FALLBACK: Counter[] = [];
+const STYLE: Record<string, { icon: IconName; tone: string; label: string }> = {
+  patients: { icon: "users", tone: "bg-blue-600", label: "Patients accompagnés" },
+  sessions: { icon: "accessibility", tone: "bg-solima-red", label: "Séances de rééducation" },
+  missions: { icon: "globe", tone: "bg-emerald-600", label: "Missions réalisées" },
+};
 
-async function getCounters(): Promise<Record<string, number>> {
-  let list = FALLBACK;
+async function getCounters(): Promise<Counter[]> {
   try {
     const res = await fetch(`${API_URL}/public/counters`, { next: { revalidate: 300 } });
-    if (res.ok) {
-      const data = (await res.json()) as Counter[];
-      if (data.length > 0) list = data;
-    }
+    return res.ok ? ((await res.json()) as Counter[]) : [];
   } catch {
-    // on garde les valeurs de repli
+    return [];
   }
-  return Object.fromEntries(list.map((c) => [c.key, c.value]));
 }
 
+/** Chiffres d'impact saisis depuis le tableau de bord : un compteur à 0 n'est pas affiché (pas de « 0+ » sur le site). */
 export default async function HomeStats() {
-  const c = await getCounters();
-  const fmt = (n?: number) => (n ?? 0).toLocaleString("fr-FR");
-
-  const items: { icon: IconName; value: string; label: string; underline?: boolean }[] = [
-    { icon: "users", value: `${fmt(c.patients)}+`, label: "Patients accompagnés" },
-    { icon: "accessibility", value: `${fmt(c.sessions)}+`, label: "Séances de rééducation" },
-    { icon: "handshake", value: fmt(c.missions), label: "Missions réalisées" },
-    { icon: "globe", value: "France / Bénin", label: "Une solidarité sans frontières", underline: true },
+  const counters = (await getCounters()).filter((c) => c.value > 0);
+  const items = [
+    ...counters.map((c) => ({
+      key: c.key,
+      icon: STYLE[c.key]?.icon ?? ("heart" as IconName),
+      tone: STYLE[c.key]?.tone ?? "bg-solima-red",
+      value: c.value.toLocaleString("fr-FR"),
+      label: STYLE[c.key]?.label ?? c.label,
+    })),
+    { key: "pays", icon: "handshake" as IconName, tone: "bg-[#0b1730]", value: "France · Bénin", label: "Une solidarité sans frontières" },
   ];
+  const cols = ["sm:grid-cols-1", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-2 lg:grid-cols-4"][items.length - 1] ?? "sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <section aria-label="SOLIMA en chiffres" className="mx-auto max-w-7xl px-4 pt-4">
-      <dl className="grid grid-cols-2 gap-y-5 rounded-2xl border border-slate-200/80 bg-white px-2 py-4 shadow-card lg:grid-cols-4 lg:divide-x lg:divide-slate-200">
+    <section aria-label="SOLIMA en chiffres" className="mx-auto mt-5 max-w-7xl px-4">
+      <dl className={`grid gap-4 ${cols}`}>
         {items.map((it) => (
-          <div key={it.label} className="flex items-center gap-3 px-4 sm:px-6">
-            <Icon name={it.icon} className="h-9 w-9 shrink-0 text-solima-red sm:h-11 sm:w-11" strokeWidth={1.75} />
-            <div>
-              <dd className="font-display text-xl font-extrabold leading-tight text-solima-ink sm:text-2xl">{it.value}</dd>
-              <dt className={`text-xs text-slate-700 sm:text-sm ${it.underline ? "underline decoration-solima-red decoration-2 underline-offset-4" : ""}`}>
-                {it.label}
-              </dt>
+          <div key={it.key} className="flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft">
+            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white ${it.tone}`}>
+              <Icon name={it.icon} className="h-7 w-7" />
+            </span>
+            <div className="min-w-0">
+              <dd className="font-display text-2xl font-extrabold leading-tight text-solima-ink">{it.value}</dd>
+              <dt className="text-sm text-slate-600">{it.label}</dt>
             </div>
           </div>
         ))}

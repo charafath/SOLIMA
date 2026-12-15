@@ -63,7 +63,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
   const embed = getEmbedVideoUrl(videoUrl);
 
   return (
-    <section aria-roledescription="carrousel" aria-label="À la une" className="mx-auto max-w-7xl px-4 pt-3">
+    <section aria-roledescription="carrousel" aria-label="À la une" className="mx-auto max-w-7xl px-4 pt-5">
       <div
         className="relative h-[470px] overflow-hidden rounded-3xl bg-slate-900 sm:h-[480px] lg:h-[520px]"
         onMouseEnter={() => setPaused(true)}
