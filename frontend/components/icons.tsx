@@ -5,7 +5,7 @@ type IconName =
   | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "arrow-right" | "play"
   | "bulb" | "close" | "menu" | "facebook" | "youtube" | "linkedin" | "x"
   | "grid" | "file" | "chart" | "logout" | "wallet" | "calendar" | "eye" | "eye-off" | "user" | "pin"
-  | "package" | "clock" | "shield" | "check" | "stethoscope" | "receipt" | "mail";
+  | "package" | "clock" | "shield" | "check" | "stethoscope" | "receipt" | "mail" | "coins" | "briefcase-medical" | "activity";
 
 const PATHS: Record<IconName, ReactNode> = {
   home: (<><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 22V12h6v10" /></>),
@@ -45,6 +45,9 @@ const PATHS: Record<IconName, ReactNode> = {
   stethoscope: (<><path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></>),
   receipt: (<><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z" /><path d="M16 8h-6M16 12H8M13 16H8" /></>),
   mail: (<><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></>),
+  coins: (<><circle cx="8" cy="8" r="6" /><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82" /></>),
+  "briefcase-medical": (<><path d="M12 11v4M14 13h-4M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /><rect width="20" height="14" x="2" y="6" rx="2" /></>),
+  activity: <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />,
   x: <path d="M4 4l11.7 16H20L8.3 4zM4 20l6.8-6.8M13.2 10.8 20 4" />,
 };
 
