@@ -5,3 +5,4 @@ vendor/
 .next/
 *.sqlite
 *.log
+*.tsbuildinfo
