@@ -11,6 +11,8 @@ const withPWA = withPWAInit({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Dossier de build séparable (NEXT_DIST_DIR) : permet un build de vérification sans casser un « next dev » en cours.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   // Ancienne adresse du formulaire partenaire : les liens déjà partagés continuent de fonctionner.
   async redirects() {

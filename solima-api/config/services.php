@@ -44,8 +44,12 @@ return [
     // Adresses de SOLIMA : notifications internes et destinataire unique des e-mails hors production.
     'solima' => [
         'admin_email' => env('SOLIMA_ADMIN_NOTIFY_EMAIL'),
+        // Premier administrateur créé au déploiement (seeder) ; mot de passe à changer à la 1re connexion.
+        'initial_admin_email' => env('SOLIMA_ADMIN_EMAIL', 'admin@solima-afrique.org'),
+        'initial_admin_password' => env('SOLIMA_ADMIN_PASSWORD'),
         'mail_test_recipient' => env('MAIL_TEST_RECIPIENT'),
-        'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/'),
+        // Première adresse de FRONTEND_URL : celle des liens dans les e-mails.
+        'frontend_url' => rtrim(trim(explode(',', (string) env('FRONTEND_URL', 'http://localhost:3000'))[0]), '/'),
     ],
 
     'slack' => [

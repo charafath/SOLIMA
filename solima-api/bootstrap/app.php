@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // API stateless : un visiteur non authentifié reçoit toujours un 401 JSON, jamais une redirection vers /login.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
 
+        // Render termine le HTTPS devant l'application : on fait confiance à son proxy pour générer des URL https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

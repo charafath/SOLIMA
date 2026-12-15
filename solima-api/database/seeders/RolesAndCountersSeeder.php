@@ -17,7 +17,7 @@ class RolesAndCountersSeeder extends Seeder
         }
 
         // Mot de passe admin : SOLIMA_ADMIN_PASSWORD en production ; valeur de démo uniquement en local/test.
-        $password = env('SOLIMA_ADMIN_PASSWORD');
+        $password = config('services.solima.initial_admin_password'); // via config : env() est ignoré après config:cache
         if (! $password) {
             if (app()->environment('local', 'testing')) {
                 $password = 'Solima2026!';
@@ -28,8 +28,8 @@ class RolesAndCountersSeeder extends Seeder
         }
 
         $admin = User::firstOrCreate(
-            ['email' => 'admin@solima-afrique.org'],
-            ['name' => 'Coordination SOLIMA', 'password' => $password]   // haché par le cast 'hashed' du modèle
+            ['email' => strtolower((string) config('services.solima.initial_admin_email'))],
+            ['name' => 'Coordination SOLIMA', 'password' => $password, 'is_active' => true, 'must_change_password' => ! app()->environment('local', 'testing')]   // haché par le cast 'hashed'
         );
         $admin->assignRole('Super-Admin');
 
