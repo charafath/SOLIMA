@@ -17,8 +17,9 @@ export default function SlotManager() {
 
   const load = useCallback(async () => {
     const [s, feed] = await Promise.all([
-      apiFetch<SlotImages>("/public/site-slots").catch(() => ({})),
-      apiFetch<{ data: ActionMediaItem[] }>("/public/media-feed").catch(() => ({ data: [] })),
+      // no-store : le navigateur garde ces listes 60 s ; une photo publiée à l’instant doit apparaître tout de suite.
+      apiFetch<SlotImages>("/public/site-slots", { cache: "no-store" }).catch(() => ({})),
+      apiFetch<{ data: ActionMediaItem[] }>("/public/media-feed", { cache: "no-store" }).catch(() => ({ data: [] })),
     ]);
     setSlots(s);
     setPhotos((feed.data ?? []).filter((p) => p.cover_image_url));
