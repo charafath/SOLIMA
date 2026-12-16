@@ -342,6 +342,14 @@ class SolimaApiTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->getJson("/api/public/media-posts/{$post['id']}/comments")->assertOk()->assertJsonCount(1)->assertJsonPath('0.body', 'Bravo à toute l’équipe !');
         $this->getJson('/api/public/media-feed')->assertOk()->assertJsonPath('data.0.comments_count', 1);
+
+        // Supprimer une photo publiée utilisée par un emplacement : l'emplacement revient à l'image d'origine.
+        $this->actingAs($secretary, 'sanctum');
+        $this->postJson('/api/admin/site-slots/page-actions', ['media_post_id' => $post['id']])->assertOk();
+        $this->deleteJson("/api/media-posts/{$post['id']}")->assertOk();
+        $this->assertSame(0, DB::table('site_slots')->count());
+        $this->assertSame(0, DB::table('media_files')->count());
+        $this->assertSame(0, DB::table('media_comments')->count());
     }
 
     /** Paiement Mobile Money direct : réglé par l'administration, proposé au donateur seulement s'il est activé. */

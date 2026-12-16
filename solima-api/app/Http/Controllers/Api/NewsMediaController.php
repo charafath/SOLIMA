@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\NewsPost;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -116,6 +117,7 @@ class NewsMediaController extends Controller
             $post->cover_image_url = $request->file('cover_image')->store('solima/media', $disk);
             if (is_string($old) && ! Str::startsWith($old, ['http://', 'https://']) && ! in_array($old, (array) $post->gallery_urls, true)) {
                 Storage::disk($disk)->delete($old);
+                self::releaseSlots([$old]);
             }
         }
 
@@ -140,8 +142,15 @@ class NewsMediaController extends Controller
                 $disk->delete($path);
             }
         }
+        self::releaseSlots($paths);
         $post->delete();
 
         return response()->json(['deleted' => true]);
+    }
+
+    /** Un emplacement qui reprenait une photo supprimée revient à son image d’origine (pas d’image cassée sur le site). */
+    private static function releaseSlots(array $paths): void
+    {
+        DB::table('site_slots')->where('owned', false)->whereIn('image_path', array_filter($paths, 'is_string'))->delete();
     }
 }
