@@ -67,7 +67,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
   return (
     <section aria-roledescription="carrousel" aria-label="À la une" className="mx-auto max-w-7xl px-3 pt-3 sm:px-4 sm:pt-5">
       <div
-        className="relative h-[400px] min-[390px]:h-[430px] touch-pan-y overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-xl shadow-slate-900/10 sm:h-[480px] sm:rounded-3xl lg:h-[520px]"
+        className="relative grid touch-pan-y overflow-hidden rounded-[1.75rem] bg-[#0b1730] shadow-xl shadow-slate-900/10 sm:block sm:h-[480px] sm:rounded-3xl sm:bg-slate-900 lg:h-[520px]"
         onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
         onTouchEnd={(e) => {
           // glisser du doigt : diapositive suivante / précédente
@@ -84,18 +84,22 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
           <div
             key={s.image}
             aria-hidden={i !== index}
-            className={`absolute inset-0 transition-opacity duration-700 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            className={`col-start-1 row-start-1 flex flex-col transition-opacity duration-700 sm:absolute sm:inset-0 sm:block ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
-            <Image
-              src={s.image}
-              alt=""
-              fill
-              priority={i === 0}
-              sizes="(min-width: 1280px) 1280px, 100vw"
-              className={`object-cover object-[62%_center] sm:object-[70%_center] ${i === index ? "animate-kenburns" : ""}`}
-            />
+            {/* photos panoramiques (≈ 2,6:1) : en paysage sur mobile pour ne pas les recadrer ni les agrandir */}
+            <div className="relative aspect-[2/1] overflow-hidden sm:absolute sm:inset-0 sm:aspect-auto">
+              <Image
+                src={s.image}
+                alt=""
+                fill
+                priority={i === 0}
+                sizes="(min-width: 1280px) 1280px, 100vw"
+                className={`object-cover object-center sm:object-[70%_center] ${i === index ? "animate-kenburns" : ""}`}
+              />
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b1730] to-transparent sm:hidden" aria-hidden="true" />
+            </div>
             {/* voile sombre à gauche pour la lisibilité du texte */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/10 sm:bg-gradient-to-r sm:from-slate-950/80 sm:via-slate-900/35 sm:to-transparent" />
+            <div className="absolute inset-0 hidden bg-gradient-to-r from-slate-950/80 via-slate-900/35 to-transparent sm:block" />
             {/* virgule rouge décorative en bas à gauche */}
             <div
               className="absolute bottom-0 left-0 hidden h-40 w-2/5 bg-solima-red sm:block"
@@ -103,10 +107,10 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
               aria-hidden="true"
             />
 
-            <div className={`absolute inset-0 flex flex-col justify-end px-5 pb-12 pt-6 transition-all delay-200 duration-700 sm:justify-center sm:px-16 sm:pb-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
+            <div className={`relative flex flex-1 flex-col px-5 pb-12 pt-3 transition-all sm:absolute sm:inset-0 delay-200 duration-700 sm:justify-center sm:px-16 sm:pb-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
                             {/* un seul titre principal par page : les autres diapositives utilisent un paragraphe */}
               {(() => { const T = i === 0 ? "h1" : "p"; return (
-              <T className="max-w-xl text-balance font-display text-[1.4rem] font-extrabold leading-[1.2] text-white drop-shadow min-[390px]:text-2xl sm:text-4xl sm:leading-tight lg:text-5xl">
+              <T className="max-w-xl text-balance font-display text-[1.35rem] font-extrabold leading-[1.2] text-white drop-shadow min-[390px]:text-[1.45rem] sm:text-4xl sm:leading-tight lg:text-5xl">
                 {s.before}
                 <span className="whitespace-nowrap rounded-md bg-solima-red px-2 pb-0.5 [box-decoration-break:clone]">{s.highlight}</span>
               </T>); })()}
