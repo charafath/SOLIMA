@@ -41,7 +41,9 @@ Render redéploie seul. Sans cette étape, la connexion échoue (le navigateur b
   `MEDIA_DISK=s3`, `VOLUNTEER_DISK=s3_private`, `FILESYSTEM_DISK=s3_private`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
   `AWS_DEFAULT_REGION=auto`, `AWS_BUCKET=solima-public`, `AWS_PRIVATE_BUCKET=solima-private`,
   `AWS_ENDPOINT=https://<ID_COMPTE>.r2.cloudflarestorage.com`, `AWS_URL=<URL publique du bucket>`, `AWS_USE_PATH_STYLE_ENDPOINT=true`.
-- **E-mails** : écrits dans les journaux Render (`MAIL_MAILER=log`), aucun envoi. Pour Brevo : `MAIL_MAILER=brevo`,
+- **E-mails** (Brevo, gratuit 300/jour) : dans Render, `MAIL_MAILER=smtp`, `MAIL_USERNAME` (identifiant SMTP Brevo),
+  `MAIL_PASSWORD` (clé SMTP `xsmtpsib-…`), `MAIL_FROM_ADDRESS` (expéditeur validé dans Brevo) ; port 2525 déjà réglé.
+  Autre possibilité : API Brevo avec `MAIL_MAILER=brevo`,
   `BREVO_API_KEY`, `MAIL_FROM_ADDRESS` (domaine vérifié dans Brevo : SPF, DKIM, DMARC).
 - **Offres gratuites** : base supprimée après 30 jours ; API en veille après 15 min. Passer `solima-db` en `basic-256mb`
   et `solima-api` en `starter`.

@@ -59,8 +59,20 @@ services:
         value: local
       - key: FILESYSTEM_DISK
         value: local
-      # E-mails écrits dans les journaux Render, aucun envoi réel tant que Brevo n'est pas configuré.
-      - key: MAIL_MAILER
-        value: log
+      # E-mails via Brevo (SMTP). Port 2525 : Render bloque 25, 465 et 587 sur l'offre gratuite.
+      - key: MAIL_MAILER # « smtp » pour envoyer ; « log » = e-mails seulement écrits dans les journaux
+        sync: false
+      - key: MAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: MAIL_PORT
+        value: "2525"
+      - key: MAIL_USERNAME # Brevo > SMTP & API > onglet SMTP > Identifiant (…@smtp-brevo.com)
+        sync: false
+      - key: MAIL_PASSWORD # clé SMTP Brevo (xsmtpsib-…)
+        sync: false
+      - key: MAIL_FROM_ADDRESS # adresse validée dans Brevo > Expéditeurs
+        sync: false
       - key: MAIL_FROM_NAME
         value: SOLIMA
+      - key: SOLIMA_ADMIN_NOTIFY_EMAIL # facultatif : reçoit les alertes (nouvelle demande de partenariat…)
+        sync: false
