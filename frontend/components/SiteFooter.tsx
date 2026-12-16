@@ -24,7 +24,7 @@ export default function SiteFooter() {
   return (
     <footer className="bg-solima-ink text-slate-300">
       <NewsletterForm />
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[1fr_auto_auto] lg:items-center lg:gap-12 lg:py-8">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[1fr_auto_auto] lg:items-center lg:gap-12 lg:py-8">
         <div className="flex flex-col items-center gap-3 text-center lg:items-start lg:text-left">
           <Link href="/" className="flex items-center gap-3" aria-label="SOLIMA — Accueil">
             <span className="rounded-2xl bg-white p-2 shadow-lg">
@@ -66,7 +66,7 @@ export default function SiteFooter() {
           <a
             href="#top"
             aria-label="Retour en haut de page"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-solima-red pl-4 pr-5 text-sm font-semibold text-white shadow-lg shadow-red-950/40 transition hover:bg-solima-redDark active:scale-95"
+            className="group inline-flex h-11 items-center gap-2 rounded-full bg-solima-red pl-4 pr-5 text-sm font-semibold text-white shadow-lg shadow-red-950/40 transition hover:bg-solima-redDark active:scale-95"
           >
             <Icon name="chevron-up" className="h-5 w-5 transition group-hover:-translate-y-0.5" strokeWidth={2.5} />
             Haut de page

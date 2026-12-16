@@ -105,11 +105,11 @@ export default function SiteHeader() {
 
   return (
     <header id="top" className="sticky top-0 z-40 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.06)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
+      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-4 sm:py-3">
         <Link href="/" aria-label="SOLIMA — Accueil" className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <Image src="/logo.png" alt="Logo SOLIMA" width={52} height={54} priority className="h-10 w-auto shrink-0 sm:h-[54px]" />
+          <Image src="/logo.png" alt="Logo SOLIMA" width={52} height={54} priority className="h-9 w-auto shrink-0 sm:h-[54px]" />
           <span className="leading-tight">
-            <span className="block font-display text-lg font-extrabold tracking-tight text-solima-ink min-[360px]:text-xl sm:text-2xl">SOLIMA</span>
+            <span className="block font-display text-lg font-extrabold tracking-tight text-solima-ink sm:text-2xl">SOLIMA</span>
             <span className="hidden text-[11px] font-medium italic text-slate-600 sm:block">
               Solidarité Médicale pour l&apos;Afrique
             </span>
@@ -167,13 +167,13 @@ export default function SiteHeader() {
             onClick={() => { setSearchOpen((v) => !v); setMobileOpen(false); }}
             aria-label="Rechercher sur le site"
             aria-expanded={searchOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-solima-ink transition hover:bg-solima-pearl active:scale-95"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-solima-ink transition hover:bg-solima-pearl active:scale-95"
           >
             <Icon name="search" />
           </button>
           <Link
             href="/don"
-            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-solima-red px-3.5 text-sm font-bold text-white shadow-md shadow-red-900/20 transition hover:bg-solima-redDark active:scale-95 min-[360px]:px-4 sm:gap-2 sm:px-5"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-solima-red px-3.5 text-sm font-bold text-white shadow-md shadow-red-900/20 transition hover:bg-solima-redDark active:scale-95 min-[360px]:px-4 sm:gap-2 sm:px-5"
           >
             <Icon name="heart" className="h-4 w-4 fill-white" />
             <span className="sm:hidden">Don</span>
@@ -185,7 +185,7 @@ export default function SiteHeader() {
             aria-expanded={mobileOpen}
             aria-controls="menu-mobile"
             aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition active:scale-95 min-[1360px]:hidden ${mobileOpen ? "border-solima-ink bg-solima-ink text-white" : "border-slate-200 text-solima-ink hover:bg-solima-pearl"}`}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition active:scale-95 min-[1360px]:hidden ${mobileOpen ? "border-solima-ink bg-solima-ink text-white" : "border-slate-200 text-solima-ink hover:bg-solima-pearl"}`}
           >
             <Icon name={mobileOpen ? "close" : "menu"} />
           </button>
@@ -227,7 +227,7 @@ export default function SiteHeader() {
           <nav id="menu-mobile" aria-label="Navigation mobile" className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.5rem)] animate-slide-down overflow-y-auto overscroll-contain rounded-b-3xl border-t border-slate-100 bg-white px-3 pb-5 pt-3 shadow-2xl sm:px-4 min-[1360px]:hidden">
             <ul className="mx-auto max-w-2xl space-y-1">
               <li>
-                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold ${pathname === "/" ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-4 text-sm font-semibold ${pathname === "/" ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>
                   <Icon name="home" className="h-5 w-5" /> Accueil
                 </Link>
               </li>
@@ -243,7 +243,7 @@ export default function SiteHeader() {
                           type="button"
                           onClick={() => setOpenSection(open ? null : item.label)}
                           aria-expanded={open}
-                          className={`flex min-h-12 w-full items-center justify-between rounded-2xl px-4 text-left text-[15px] font-semibold transition ${active ? "text-solima-red" : "text-solima-ink"} ${open ? "bg-solima-pearl" : "hover:bg-solima-pearl"}`}
+                          className={`flex min-h-11 w-full items-center justify-between rounded-xl px-4 text-left text-sm font-semibold transition ${active ? "text-solima-red" : "text-solima-ink"} ${open ? "bg-solima-pearl" : "hover:bg-solima-pearl"}`}
                         >
                           {item.label}
                           <Icon name="chevron-down" className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={2.5} />
@@ -261,7 +261,7 @@ export default function SiteHeader() {
                         </div>
                       </>
                     ) : (
-                      <Link href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center rounded-2xl px-4 text-[15px] font-semibold ${active ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>
+                      <Link href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${active ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>
                         {item.label}
                       </Link>
                     )}
@@ -270,10 +270,10 @@ export default function SiteHeader() {
               })}
             </ul>
             <div className="mx-auto mt-4 grid max-w-2xl gap-2 border-t border-slate-100 pt-4 min-[400px]:grid-cols-2">
-              <Link href="/don" className="btn-primary min-h-12 rounded-2xl">
+              <Link href="/don" className="btn-primary min-h-11 rounded-xl">
                 <Icon name="heart" className="h-4 w-4 fill-white" /> Faire un don
               </Link>
-              <Link href="/benevoles" className="btn-secondary min-h-12 rounded-2xl">
+              <Link href="/benevoles" className="btn-secondary min-h-11 rounded-xl">
                 <Icon name="users" className="h-4 w-4" /> Devenir bénévole
               </Link>
             </div>

@@ -30,7 +30,7 @@ export default function HomeActions() {
                   href={a.href}
                   className="group block overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:shadow-soft"
                 >
-                  <span className="relative block h-44 overflow-hidden min-[480px]:h-52 sm:h-36">
+                  <span className="relative block h-36 overflow-hidden min-[480px]:h-44 sm:h-36">
                     <Image
                       src={a.image}
                       alt=""

@@ -31,14 +31,14 @@ export default function NewsletterForm() {
 
   return (
     <form onSubmit={submit} noValidate className="mx-auto max-w-7xl px-4 pt-10 sm:pt-12">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#13213f] to-[#0b1730] p-6 ring-1 ring-white/10 sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-10">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#13213f] to-[#0b1730] p-5 ring-1 ring-white/10 sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-10">
         <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-solima-red/25 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-start gap-4 lg:max-w-md">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-solima-red text-white shadow-lg shadow-red-950/40">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-solima-red text-white shadow-lg shadow-red-950/40">
             <Icon name="mail" className="h-6 w-6" />
           </span>
           <div>
-            <h2 className="font-display text-xl font-extrabold text-white sm:text-2xl">Recevoir nos actualités</h2>
+            <h2 className="font-display text-lg font-extrabold text-white sm:text-2xl">Recevoir nos actualités</h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-300">Un e-mail à chaque nouvelle action publiée. Désinscription en un clic.</p>
           </div>
         </div>
@@ -58,9 +58,9 @@ export default function NewsletterForm() {
               placeholder="votre@email.org"
               aria-invalid={state?.ok === false || undefined}
               aria-describedby={state ? "newsletter-status" : undefined}
-              className="min-h-12 min-w-0 flex-1 rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white placeholder:text-slate-400 outline-none transition focus:border-red-400 focus:bg-white/15 focus:ring-2 focus:ring-red-400/30"
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 text-base text-white placeholder:text-slate-400 outline-none transition focus:border-red-400 focus:bg-white/15 focus:ring-2 focus:ring-red-400/30"
             />
-            <button disabled={busy} className="btn-primary min-h-12 rounded-2xl px-6 text-[15px]">
+            <button disabled={busy} className="btn-primary min-h-11 rounded-xl px-6">
               {busy ? "Envoi…" : <>S&apos;inscrire <Icon name="arrow-right" className="h-4 w-4" /></>}
             </button>
           </div>

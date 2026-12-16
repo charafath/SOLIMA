@@ -9,6 +9,10 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
+/* téléphones : tout le site (textes, marges, boutons en rem) un peu plus compact */
+@media (max-width: 480px) { html { font-size: 15px; } }
+/* iPhone zoome la page quand un champ fait moins de 16 px : on l'en empêche, sans bloquer le zoom manuel */
+@media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
 
 /* ancres (#actualites…) : ne pas passer sous l'en-tête collant */
 [id] { scroll-margin-top: 5.5rem; }
@@ -38,7 +42,7 @@ h1, h2, h3, .font-display {
     @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600;
   }
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card;
+    @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6;
   }
 }
 

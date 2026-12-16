@@ -67,7 +67,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
   return (
     <section aria-roledescription="carrousel" aria-label="À la une" className="mx-auto max-w-7xl px-3 pt-3 sm:px-4 sm:pt-5">
       <div
-        className="relative h-[min(600px,max(460px,calc(100svh-6.5rem)))] touch-pan-y overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-xl shadow-slate-900/10 sm:h-[480px] sm:rounded-3xl lg:h-[520px]"
+        className="relative h-[400px] min-[390px]:h-[430px] touch-pan-y overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-xl shadow-slate-900/10 sm:h-[480px] sm:rounded-3xl lg:h-[520px]"
         onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
         onTouchEnd={(e) => {
           // glisser du doigt : diapositive suivante / précédente
@@ -103,23 +103,20 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
               aria-hidden="true"
             />
 
-            <div className={`absolute inset-0 flex flex-col justify-end px-5 pb-14 pt-6 transition-all delay-200 duration-700 min-[390px]:px-6 sm:justify-center sm:px-16 sm:pb-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
-              <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em] text-white ring-1 ring-white/25 backdrop-blur-sm sm:hidden">
-                <span className="h-1.5 w-1.5 rounded-full bg-solima-red" aria-hidden="true" /> France · Bénin
-              </span>
-              {/* un seul titre principal par page : les autres diapositives utilisent un paragraphe */}
+            <div className={`absolute inset-0 flex flex-col justify-end px-5 pb-12 pt-6 transition-all delay-200 duration-700 sm:justify-center sm:px-16 sm:pb-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
+                            {/* un seul titre principal par page : les autres diapositives utilisent un paragraphe */}
               {(() => { const T = i === 0 ? "h1" : "p"; return (
-              <T className="max-w-xl text-balance font-display text-[1.65rem] font-extrabold leading-[1.15] text-white drop-shadow min-[390px]:text-[1.85rem] sm:text-4xl sm:leading-tight lg:text-5xl">
+              <T className="max-w-xl text-balance font-display text-[1.4rem] font-extrabold leading-[1.2] text-white drop-shadow min-[390px]:text-2xl sm:text-4xl sm:leading-tight lg:text-5xl">
                 {s.before}
                 <span className="whitespace-nowrap rounded-md bg-solima-red px-2 pb-0.5 [box-decoration-break:clone]">{s.highlight}</span>
               </T>); })()}
-              <p className="mt-3 max-w-md text-[15px] font-medium leading-relaxed text-white/90 sm:mt-4 sm:text-lg">{s.subtitle}</p>
-              <div className="mt-5 flex flex-col gap-2.5 min-[400px]:flex-row sm:mt-6">
-                <Link href="/don" tabIndex={i === index ? 0 : -1} className="btn-primary min-h-12 rounded-full px-6 shadow-lg shadow-red-950/30">
+              <p className="mt-2 max-w-md text-sm font-medium leading-relaxed text-white/90 sm:mt-4 sm:text-lg">{s.subtitle}</p>
+              <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-2.5">
+                <Link href="/don" tabIndex={i === index ? 0 : -1} className="btn-primary min-h-10 rounded-full px-4 py-2 shadow-lg shadow-red-950/30 sm:min-h-12 sm:px-6">
                   <Icon name="heart" className="h-4 w-4 fill-white" /> Faire un don
                 </Link>
-                <Link href="/actions" tabIndex={i === index ? 0 : -1} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white/15 px-6 text-sm font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm transition hover:bg-white/25 active:scale-[.98]">
-                  Découvrir nos actions <Icon name="arrow-right" className="h-4 w-4" />
+                <Link href="/actions" tabIndex={i === index ? 0 : -1} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white/15 px-4 text-sm sm:min-h-12 sm:gap-2 sm:px-6 font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm transition hover:bg-white/25 active:scale-[.98]">
+                  Nos actions <Icon name="arrow-right" className="h-4 w-4" />
                 </Link>
               </div>
 
@@ -141,7 +138,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
             type="button"
             onClick={() => setVideoOpen(true)}
             aria-label="Lire la vidéo de présentation"
-            className="absolute right-4 top-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-white/15 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-white/30 sm:right-auto sm:top-1/2 sm:h-[72px] sm:w-[72px] sm:-translate-y-1/2 sm:border-4 lg:left-[47%]"
+            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-white/15 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-white/30 sm:right-auto sm:top-1/2 sm:h-[72px] sm:w-[72px] sm:-translate-y-1/2 sm:border-4 lg:left-[47%]"
           >
             <Icon name="play" className="ml-0.5 h-5 w-5 sm:ml-1 sm:h-7 sm:w-7" />
           </button>

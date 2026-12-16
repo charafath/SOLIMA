@@ -40,12 +40,12 @@ export default async function HomeStats() {
     <section aria-label="SOLIMA en chiffres" className="mx-auto mt-5 max-w-7xl px-4">
       <dl className={`grid gap-4 ${cols}`}>
         {items.map((it, i) => (
-          <Reveal key={it.key} delay={i * 100}><div className="flex h-full items-center gap-4 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-xl">
-            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white ${it.tone}`}>
+          <Reveal key={it.key} delay={i * 100}><div className="flex h-full items-center gap-3.5 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-soft sm:gap-4 sm:p-5 transition hover:-translate-y-1 hover:shadow-xl">
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white sm:h-14 sm:w-14 ${it.tone}`}>
               <Icon name={it.icon} className="h-7 w-7" />
             </span>
             <div className="min-w-0">
-              <dd className="font-display text-2xl font-extrabold leading-tight text-solima-ink">{it.value}</dd>
+              <dd className="font-display text-xl font-extrabold leading-tight text-solima-ink sm:text-2xl">{it.value}</dd>
               <dt className="text-sm text-slate-600">{it.label}</dt>
             </div>
           </div></Reveal>
