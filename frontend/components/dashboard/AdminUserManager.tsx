@@ -31,7 +31,7 @@ export default function AdminUserManager() {
   }
 
   return <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-    <div><p className="text-xs font-bold uppercase tracking-[.16em] text-solima-red">Administration des accès</p><h2 className="mt-2 text-lg font-extrabold text-[#081226]">Créer un compte utilisateur</h2><p className="mt-1 text-sm text-slate-500">Créez un compte de direction, de trésorerie, de secrétariat ou partenaire.</p></div>
+    <div><p className="text-xs font-bold uppercase tracking-[.16em] text-solima-red">Administration des accès</p><h2 className="mt-2 text-lg font-extrabold text-[#081226]">Créer un compte utilisateur</h2><p className="mt-1 text-sm text-slate-500">Créez un compte administrateur, de direction, de trésorerie, de secrétariat ou partenaire.</p></div>
     <form onSubmit={submit} className="mt-5 grid gap-4 md:grid-cols-2">
       <label className="text-sm font-semibold text-slate-700">Nom complet<input required maxLength={120} value={name} onChange={e=>setName(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-[#c81e1e]" placeholder="Nom et prénom" /></label>
       <label className="text-sm font-semibold text-slate-700">Adresse e-mail<input required type="email" maxLength={160} value={email} onChange={e=>setEmail(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-[#c81e1e]" placeholder="nom@exemple.org" /></label>
