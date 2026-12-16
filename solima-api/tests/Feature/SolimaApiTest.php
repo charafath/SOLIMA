@@ -288,6 +288,41 @@ class SolimaApiTest extends TestCase
         $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
     }
 
+    /** Un administrateur liste les comptes, change un rôle et désactive un compte, jamais le sien ni le Super-Admin. */
+    public function test_admin_can_change_role_and_toggle_accounts(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('administrateur');
+        $root = User::factory()->create(['is_active' => true]);
+        $root->assignRole('Super-Admin');
+        $treso = User::factory()->create(['is_active' => true]);
+        $treso->assignRole('tresoriere');
+        $treso->createToken('app');
+        $this->actingAs($admin, 'sanctum');
+
+        $list = $this->getJson('/api/admin/users')->assertOk()->json('data');
+        $this->assertContains($treso->email, array_column($list, 'email'));
+        $this->assertNotContains($root->email, array_column($list, 'email'));
+
+        $this->patchJson("/api/admin/users/{$treso->id}", ['role' => 'secretaire'])->assertOk()->assertJsonPath('user.role', 'secretaire');
+        $this->assertTrue($treso->fresh()->hasRole('secretaire'));
+        $this->assertFalse($treso->fresh()->hasRole('tresoriere'));
+        $this->assertSame(0, $treso->tokens()->count());
+
+        $this->patchJson("/api/admin/users/{$treso->id}", ['is_active' => false])->assertOk()->assertJsonPath('user.is_active', false);
+        $this->assertFalse($treso->fresh()->is_active);
+        $this->patchJson("/api/admin/users/{$treso->id}", ['is_active' => true])->assertOk();
+
+        $this->patchJson("/api/admin/users/{$treso->id}", ['role' => 'Super-Admin'])->assertUnprocessable();
+        $this->patchJson("/api/admin/users/{$admin->id}", ['is_active' => false])->assertForbidden();
+        $this->patchJson("/api/admin/users/{$root->id}", ['role' => 'partenaire'])->assertForbidden();
+
+        // Les autres rôles n’y ont pas accès.
+        $this->actingAs($treso->fresh(), 'sanctum');
+        $this->getJson('/api/admin/users')->assertForbidden();
+        $this->patchJson("/api/admin/users/{$admin->id}", ['is_active' => false])->assertForbidden();
+    }
+
     public function test_dg_can_accept_a_partner_and_partner_can_then_log_in(): void
     {
         Mail::fake();

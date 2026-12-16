@@ -46,8 +46,11 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:10,1');
     Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
-    Route::post('/admin/users', [AdminUserController::class, 'store'])
-        ->middleware('role:Super-Admin|administrateur');
+    Route::middleware('role:Super-Admin|administrateur')->group(function () {
+        Route::get('/admin/users', [AdminUserController::class, 'index']);
+        Route::post('/admin/users', [AdminUserController::class, 'store']);
+        Route::patch('/admin/users/{user}', [AdminUserController::class, 'update']);
+    });
 
     // Contenu public du site : administration et secrétariat.
     Route::middleware('role:Super-Admin|administrateur|secretaire')->prefix('admin/content')->group(function () {
