@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import { Icon, type IconName } from "@/components/icons";
+import SocialLinks, { SOCIALS } from "@/components/SocialLinks";
 
 export const metadata: Metadata = { title: "Contact & FAQ" };
 
@@ -57,6 +58,18 @@ export default function ContactPage() {
           </a>
         ))}
       </section>
+
+      {SOCIALS.length > 0 && (
+        <section className="mx-auto mt-10 max-w-5xl px-4">
+          <div className="flex flex-col items-center gap-5 rounded-3xl bg-white px-6 py-7 text-center shadow-card ring-1 ring-slate-200/70 md:flex-row md:justify-between md:text-left">
+            <div>
+              <h2 className="font-display text-xl font-extrabold text-solima-ink">Retrouvez SOLIMA sur les réseaux sociaux</h2>
+              <p className="mt-1 text-sm text-slate-500">Suivez nos missions en images et écrivez-nous directement en message privé.</p>
+            </div>
+            <SocialLinks labels className="justify-center md:justify-end" />
+          </div>
+        </section>
+      )}
 
       <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-14">
         <div className="text-center">

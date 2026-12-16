@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HideOnDashboard><SiteHeader /></HideOnDashboard>
         <main className="flex-1">{children}</main>
         <HideOnDashboard><SiteFooter /><MobileTabBar /></HideOnDashboard>
-        {DEMO_ENABLED && <p className="pointer-events-none fixed bottom-20 left-3 z-50 lg:bottom-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950 shadow-lg">Mode démonstration : contenus simulés</p>}
+        {DEMO_ENABLED && <p className="pointer-events-none fixed bottom-20 left-3 z-50 md:bottom-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950 shadow-lg">Mode démonstration : contenus simulés</p>}
       </body>
     </html>
   );

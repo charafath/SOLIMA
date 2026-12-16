@@ -25,8 +25,8 @@ export default function MobileTabBar() {
   return (
     <>
       {/* réserve la place de la barre pour que le bas du pied de page reste visible */}
-      <div aria-hidden="true" className="h-[calc(3.5rem+env(safe-area-inset-bottom))] bg-solima-ink lg:hidden" />
-      <nav aria-label="Navigation rapide" data-tabbar className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgba(15,23,42,0.25)] backdrop-blur-md lg:hidden">
+      <div aria-hidden="true" className="h-[calc(3.5rem+env(safe-area-inset-bottom))] bg-solima-ink md:hidden" />
+      <nav aria-label="Navigation rapide" data-tabbar className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgba(15,23,42,0.25)] backdrop-blur-md md:hidden">
         <ul className="mx-auto grid max-w-xl grid-cols-5 notranslate" translate="no">
           {TABS.map((t) => {
             const active = !menuOpen && (t.href === "/" ? pathname === "/" : pathname.startsWith(t.href));

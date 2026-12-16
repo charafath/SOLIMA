@@ -1,15 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Icon, type IconName } from "./icons";
+import { Icon } from "./icons";
 import NewsletterForm from "./NewsletterForm";
-
-// Les liens réseaux sociaux se configurent par variables d'environnement : un réseau non renseigné n'est pas affiché.
-const SOCIALS: { name: IconName; label: string; href?: string }[] = [
-  { name: "facebook", label: "Facebook", href: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK },
-  { name: "youtube", label: "YouTube", href: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE },
-  { name: "linkedin", label: "LinkedIn", href: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN },
-  { name: "x", label: "X", href: process.env.NEXT_PUBLIC_SOCIAL_X },
-];
+import SocialLinks, { SOCIALS } from "./SocialLinks";
 
 const LINKS = [
   { label: "Mentions légales", href: "/mentions-legales" },
@@ -19,8 +12,6 @@ const LINKS = [
 ];
 
 export default function SiteFooter() {
-  const socials = SOCIALS.filter((s) => s.href);
-
   return (
     <footer className="bg-solima-ink text-slate-300">
       <NewsletterForm />
@@ -50,19 +41,8 @@ export default function SiteFooter() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-center gap-3">
-          {socials.map((s) => (
-            <a
-              key={s.name}
-              href={s.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={s.label}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-500 text-white transition hover:border-white hover:bg-white/10"
-            >
-              <Icon name={s.name} className="h-4 w-4" />
-            </a>
-          ))}
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+          {SOCIALS.length > 0 && <div className="flex flex-col items-center gap-2 lg:items-end"><p className="text-xs font-bold uppercase tracking-[.14em] text-slate-400">Suivez-nous</p><SocialLinks /></div>}
           <a
             href="#top"
             aria-label="Retour en haut de page"
