@@ -142,7 +142,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
             type="button"
             onClick={() => setVideoOpen(true)}
             aria-label="Lire la vidéo de présentation"
-            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-white/15 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-white/30 sm:right-auto sm:top-1/2 sm:h-[72px] sm:w-[72px] sm:-translate-y-1/2 sm:border-4 lg:left-[47%]"
+            className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-white/15 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-white/30 sm:right-auto sm:top-1/2 sm:h-[72px] sm:w-[72px] sm:-translate-y-1/2 sm:border-4 lg:left-[47%]"
           >
             <Icon name="play" className="ml-0.5 h-5 w-5 sm:ml-1 sm:h-7 sm:w-7" />
           </button>
@@ -152,7 +152,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
           type="button"
           onClick={() => go(index - 1)}
           aria-label="Diapositive précédente"
-          className="absolute left-3 top-1/2 z-10 hidden h-11 sm:inline-flex w-11 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white transition hover:bg-slate-950"
+          className="absolute left-2.5 top-[calc(25vw-6px)] z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-solima-ink shadow-md ring-1 ring-black/5 backdrop-blur-sm transition hover:bg-white active:scale-90 sm:left-3 sm:top-1/2 sm:h-11 sm:w-11 sm:bg-slate-950/70 sm:text-white sm:shadow-none sm:ring-0 sm:hover:bg-slate-950"
         >
           <Icon name="chevron-left" strokeWidth={2.5} />
         </button>
@@ -160,7 +160,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
           type="button"
           onClick={() => go(index + 1)}
           aria-label="Diapositive suivante"
-          className="absolute right-3 top-1/2 z-10 hidden h-11 sm:inline-flex w-11 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white transition hover:bg-slate-950"
+          className="absolute right-2.5 top-[calc(25vw-6px)] z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-solima-ink shadow-md ring-1 ring-black/5 backdrop-blur-sm transition hover:bg-white active:scale-90 sm:right-3 sm:top-1/2 sm:h-11 sm:w-11 sm:bg-slate-950/70 sm:text-white sm:shadow-none sm:ring-0 sm:hover:bg-slate-950"
         >
           <Icon name="chevron-right" strokeWidth={2.5} />
         </button>

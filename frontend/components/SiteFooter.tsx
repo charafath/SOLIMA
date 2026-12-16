@@ -31,7 +31,7 @@ export default function SiteFooter() {
               <Image src="/logo.png" alt="" width={44} height={46} className="h-11 w-auto" />
             </span>
             <span className="text-left leading-tight">
-              <span className="block font-display text-2xl font-extrabold text-white">SOLIMA</span>
+              <span translate="no" className="notranslate block font-display text-2xl font-extrabold text-white">SOLIMA</span>
               <span className="block text-xs italic text-slate-300">Solidarité Médicale pour l&apos;Afrique</span>
             </span>
           </Link>

@@ -20,6 +20,13 @@ export default function ConfidentialitePage() {
           code patient anonymisé.
         </p>
         <p>
+          <strong>Traduction et lecture audio :</strong> La version anglaise du site est une traduction
+          automatique fournie par Google Traduction. Ce service n&apos;est chargé que si vous choisissez
+          « English » : le texte de la page est alors transmis à Google (et un cookie « googtrans » mémorise
+          votre choix). Revenir à « Français » le supprime. La lecture audio utilise la synthèse vocale de
+          votre navigateur ou de votre téléphone ; SOLIMA ne reçoit ni n&apos;enregistre rien.
+        </p>
+        <p>
           <strong>Vos droits :</strong> Vous disposez d&apos;un droit d&apos;accès, de rectification
           et d&apos;effacement de vos données (notamment pour les candidatures bénévoles).
         </p>

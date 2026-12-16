@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./icons";
+import LanguageMenu from "./LanguageMenu";
 
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
@@ -78,6 +79,14 @@ export default function SiteHeader() {
     setSearchOpen(false);
   }, [pathname]);
 
+  // Le bouton « Menu » de la barre du bas (téléphones) ouvre ce même menu.
+  useEffect(() => {
+    const toggle = () => { setMobileOpen((v) => !v); setSearchOpen(false); };
+    window.addEventListener("solima:toggle-menu", toggle);
+    return () => window.removeEventListener("solima:toggle-menu", toggle);
+  }, []);
+  useEffect(() => { window.dispatchEvent(new CustomEvent("solima:menu-state", { detail: mobileOpen })); }, [mobileOpen]);
+
   // Menu mobile ouvert : la page derrière ne défile plus, Échap le ferme.
   useEffect(() => {
     if (!mobileOpen) return;
@@ -109,7 +118,7 @@ export default function SiteHeader() {
         <Link href="/" aria-label="SOLIMA — Accueil" className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Image src="/logo.png" alt="Logo SOLIMA" width={52} height={54} priority className="h-9 w-auto shrink-0 sm:h-[54px]" />
           <span className="leading-tight">
-            <span className="block font-display text-lg font-extrabold tracking-tight text-solima-ink sm:text-2xl">SOLIMA</span>
+            <span translate="no" className="notranslate block font-display text-lg font-extrabold tracking-tight text-solima-ink sm:text-2xl">SOLIMA</span>
             <span className="hidden text-[11px] font-medium italic text-slate-600 sm:block">
               Solidarité Médicale pour l&apos;Afrique
             </span>
@@ -162,6 +171,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <LanguageMenu />
           <button
             type="button"
             onClick={() => { setSearchOpen((v) => !v); setMobileOpen(false); }}
@@ -185,7 +195,7 @@ export default function SiteHeader() {
             aria-expanded={mobileOpen}
             aria-controls="menu-mobile"
             aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition active:scale-95 min-[1360px]:hidden ${mobileOpen ? "border-solima-ink bg-solima-ink text-white" : "border-slate-200 text-solima-ink hover:bg-solima-pearl"}`}
+            className={`hidden h-10 w-10 items-center justify-center rounded-full border transition active:scale-95 lg:inline-flex min-[1360px]:hidden ${mobileOpen ? "border-solima-ink bg-solima-ink text-white" : "border-slate-200 text-solima-ink hover:bg-solima-pearl"}`}
           >
             <Icon name={mobileOpen ? "close" : "menu"} />
           </button>
@@ -224,7 +234,7 @@ export default function SiteHeader() {
       {mobileOpen && (
         <>
           <div aria-hidden="true" onClick={() => setMobileOpen(false)} className="fixed inset-0 top-16 z-30 animate-fade bg-slate-950/40 sm:top-20 min-[1360px]:hidden" />
-          <nav id="menu-mobile" aria-label="Navigation mobile" className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.5rem)] animate-slide-down overflow-y-auto overscroll-contain rounded-b-3xl border-t border-slate-100 bg-white px-3 pb-5 pt-3 shadow-2xl sm:px-4 min-[1360px]:hidden">
+          <nav id="menu-mobile" aria-label="Navigation mobile" className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] lg:max-h-[calc(100dvh-4.5rem)] animate-slide-down overflow-y-auto overscroll-contain rounded-b-3xl border-t border-slate-100 bg-white px-3 pb-5 pt-3 shadow-2xl sm:px-4 min-[1360px]:hidden">
             <ul className="mx-auto max-w-2xl space-y-1">
               <li>
                 <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-4 text-sm font-semibold ${pathname === "/" ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>

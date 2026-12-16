@@ -46,6 +46,12 @@ h1, h2, h3, .font-display {
   }
 }
 
+/* Google Traduction : masquer sa barre et ses infobulles, garder la mise en page du site */
+body > .skiptranslate, iframe.skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+font { background: transparent !important; box-shadow: none !important; }
+
 /* Zoom lent sur la photo active du carrousel */
 @keyframes solima-kenburns {
   from { transform: scale(1); }
