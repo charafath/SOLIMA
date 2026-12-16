@@ -27,6 +27,8 @@ services:
       # --- Automatique ---
       - key: APP_KEY # générée par Render, stable : ne jamais la modifier (chiffre les données médicales)
         generateValue: true
+      # Passage vers Neon : ajouter NEON_DATABASE_URL à la main dans Render (Environment) ; docker/start.sh copie alors
+      # les données de solima-db vers Neon au démarrage, puis le site utilise Neon. solima-db n'est jamais modifiée.
       - key: DB_URL
         fromDatabase:
           name: solima-db

@@ -99,6 +99,17 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Ancienne base, lue une seule fois pour la copie vers Neon (voir docker/start.sh et solima:copy-database).
+        'solima_old' => [
+            'driver' => 'pgsql',
+            'url' => env('OLD_DB_URL'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

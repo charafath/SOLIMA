@@ -289,6 +289,42 @@ class SolimaApiTest extends TestCase
         $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
     }
 
+    /** Passage vers Neon : copie complète, vérifiée, une seule fois, sans toucher à l'ancienne base. */
+    public function test_copy_database_to_new_base(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'solima-old');
+        config(['database.connections.solima_old' => ['driver' => 'sqlite', 'database' => $file, 'prefix' => '', 'foreign_key_constraints' => true]]);
+        $this->artisan('migrate', ['--database' => 'solima_old', '--force' => true])->assertSuccessful();
+        $old = DB::connection('solima_old');
+        $now = now();
+        $userId = $old->table('users')->insertGetId(['name' => 'Ancien Admin', 'email' => 'ancien@example.org', 'password' => 'x', 'is_active' => true, 'created_at' => $now, 'updated_at' => $now]);
+        $roleId = $old->table('roles')->insertGetId(['name' => 'administrateur', 'guard_name' => 'web', 'created_at' => $now, 'updated_at' => $now]);
+        $old->table('model_has_roles')->insert(['role_id' => $roleId, 'model_type' => User::class, 'model_id' => $userId]);
+        $postId = $old->table('news_posts')->insertGetId(['title' => 'Mission', 'slug' => 'mission-x', 'category' => 'Terrain', 'excerpt' => 'Légende', 'body' => 'Texte', 'media_type' => 'image', 'is_published' => true, 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        $old->table('media_comments')->insert(['news_post_id' => $postId, 'author_name' => 'Awa', 'body' => 'Bravo', 'status' => 'approved', 'created_at' => $now, 'updated_at' => $now]);
+        $old->table('media_files')->insert(['path' => 'solima/media/a.jpg', 'mime' => 'image/jpeg', 'size' => 3, 'data' => base64_encode('abc'), 'created_at' => $now, 'updated_at' => $now]);
+        $old->table('payment_methods')->where('operator', 'moov')->update(['enabled' => true, 'number' => '0100000000', 'holder' => 'SOLIMA']);
+        $before = $old->table('users')->count();
+
+        // La base cible (vide de comptes) reçoit tout ; les lignes créées par ses migrations sont remplacées.
+        DB::table('users')->delete();
+        $this->artisan('solima:copy-database', ['--from' => 'solima_old'])->assertSuccessful();
+        $this->assertSame('ancien@example.org', DB::table('users')->value('email'));
+        $this->assertTrue(User::first()->hasRole('administrateur'));
+        $this->assertSame('Bravo', DB::table('media_comments')->value('body'));
+        $this->assertSame('abc', base64_decode(DB::table('media_files')->value('data')));
+        $this->assertSame(3, DB::table('payment_methods')->count());
+        $this->assertSame('0100000000', DB::table('payment_methods')->where('operator', 'moov')->value('number'));
+
+        // Deuxième démarrage : rien n'est recopié ; l'ancienne base est intacte.
+        DB::table('media_comments')->delete();
+        $this->artisan('solima:copy-database', ['--from' => 'solima_old'])->expectsOutput('Base cible déjà remplie : aucune copie.')->assertSuccessful();
+        $this->assertSame(0, DB::table('media_comments')->count());
+        $this->assertSame($before, $old->table('users')->count());
+        $old->disconnect();
+        @unlink($file);
+    }
+
     /** Photos gardées dans la base, emplacements du site et commentaires du public validés avant affichage. */
     public function test_site_slots_database_media_and_comments(): void
     {
