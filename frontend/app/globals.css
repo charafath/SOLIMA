@@ -4,7 +4,14 @@
 
 html {
   scroll-behavior: smooth;
+  /* filet de sécurité : jamais de défilement horizontal sur mobile (clip ne casse pas l'en-tête collant) */
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* ancres (#actualites…) : ne pas passer sous l'en-tête collant */
+[id] { scroll-margin-top: 5.5rem; }
 
 body {
   @apply bg-white text-solima-ink antialiased selection:bg-solima-red selection:text-white;
@@ -41,6 +48,13 @@ h1, h2, h3, .font-display {
   to { transform: scale(1.08); }
 }
 .animate-kenburns { animation: solima-kenburns 8s ease-out forwards; }
+@keyframes solima-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes solima-slide-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.animate-fade { animation: solima-fade .2s ease-out both; }
+.animate-slide-down { animation: solima-slide-down .25s cubic-bezier(.2,.8,.2,1) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-kenburns { animation: none; }
+  html { scroll-behavior: auto; }
+  .animate-kenburns, .animate-fade, .animate-slide-down { animation: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
 }

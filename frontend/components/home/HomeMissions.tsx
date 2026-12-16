@@ -39,7 +39,7 @@ export default async function HomeMissions() {
             <p className="text-xs font-bold uppercase tracking-[.18em] text-red-400">Sur le terrain</p>
             <h2 id="missions-title" className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">Nos missions</h2>
           </div>
-          <Link href="/missions" className="text-sm font-semibold text-red-300 hover:text-white">Toutes les missions →</Link>
+          <Link href="/missions" className="inline-flex min-h-11 items-center text-sm font-semibold text-red-300 hover:text-white">Toutes les missions →</Link>
         </div>
         <ul className={`mt-7 grid gap-5 ${missions.length === 1 ? "" : missions.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {missions.map((m, i) => {

@@ -70,12 +70,23 @@ export default function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [openSection, setOpenSection] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMobileOpen(false);
     setSearchOpen(false);
   }, [pathname]);
+
+  // Menu mobile ouvert : la page derrière ne défile plus, Échap le ferme.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
@@ -94,11 +105,11 @@ export default function SiteHeader() {
 
   return (
     <header id="top" className="sticky top-0 z-40 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.06)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" aria-label="SOLIMA — Accueil" className="flex shrink-0 items-center gap-3">
-          <Image src="/logo.png" alt="Logo SOLIMA" width={52} height={54} priority />
+      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
+        <Link href="/" aria-label="SOLIMA — Accueil" className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Image src="/logo.png" alt="Logo SOLIMA" width={52} height={54} priority className="h-10 w-auto shrink-0 sm:h-[54px]" />
           <span className="leading-tight">
-            <span className="block font-display text-xl font-extrabold tracking-tight text-solima-ink sm:text-2xl">SOLIMA</span>
+            <span className="block font-display text-lg font-extrabold tracking-tight text-solima-ink min-[360px]:text-xl sm:text-2xl">SOLIMA</span>
             <span className="hidden text-[11px] font-medium italic text-slate-600 sm:block">
               Solidarité Médicale pour l&apos;Afrique
             </span>
@@ -150,30 +161,31 @@ export default function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={() => setSearchOpen((v) => !v)}
+            onClick={() => { setSearchOpen((v) => !v); setMobileOpen(false); }}
             aria-label="Rechercher sur le site"
             aria-expanded={searchOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-solima-ink transition hover:bg-solima-pearl"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-solima-ink transition hover:bg-solima-pearl active:scale-95"
           >
             <Icon name="search" />
           </button>
           <Link
             href="/don"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-solima-red px-4 py-2.5 text-sm font-bold sm:px-5 text-white shadow-sm transition hover:bg-solima-redDark"
+            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-solima-red px-3.5 text-sm font-bold text-white shadow-md shadow-red-900/20 transition hover:bg-solima-redDark active:scale-95 min-[360px]:px-4 sm:gap-2 sm:px-5"
           >
-            <Icon name="heart" className="hidden h-4 w-4 fill-white sm:block" />
+            <Icon name="heart" className="h-4 w-4 fill-white" />
             <span className="sm:hidden">Don</span>
             <span className="hidden sm:inline">Faire un don</span>
           </Link>
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
+            onClick={() => { setMobileOpen((v) => !v); setSearchOpen(false); }}
             aria-expanded={mobileOpen}
-            aria-label="Menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-solima-ink hover:bg-solima-pearl min-[1360px]:hidden"
+            aria-controls="menu-mobile"
+            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition active:scale-95 min-[1360px]:hidden ${mobileOpen ? "border-solima-ink bg-solima-ink text-white" : "border-slate-200 text-solima-ink hover:bg-solima-pearl"}`}
           >
             <Icon name={mobileOpen ? "close" : "menu"} />
           </button>
@@ -210,33 +222,63 @@ export default function SiteHeader() {
       )}
 
       {mobileOpen && (
-        <nav aria-label="Navigation mobile" className="max-h-[80vh] overflow-y-auto border-t border-slate-100 bg-white px-4 py-4 min-[1360px]:hidden">
-          <ul className="space-y-1 text-sm font-semibold">
-            <li>
-              <Link href="/" className="block rounded-xl bg-solima-red px-3.5 py-2.5 text-white">
-                Accueil
-              </Link>
-            </li>
-            {NAV.map((item) => (
-              <li key={item.label}>
-                <Link href={item.href} className="block rounded-xl px-3.5 py-2.5 text-solima-ink hover:bg-solima-pearl">
-                  {item.label}
+        <>
+          <div aria-hidden="true" onClick={() => setMobileOpen(false)} className="fixed inset-0 top-16 z-30 animate-fade bg-slate-950/40 sm:top-20 min-[1360px]:hidden" />
+          <nav id="menu-mobile" aria-label="Navigation mobile" className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.5rem)] animate-slide-down overflow-y-auto overscroll-contain rounded-b-3xl border-t border-slate-100 bg-white px-3 pb-5 pt-3 shadow-2xl sm:px-4 min-[1360px]:hidden">
+            <ul className="mx-auto max-w-2xl space-y-1">
+              <li>
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold ${pathname === "/" ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>
+                  <Icon name="home" className="h-5 w-5" /> Accueil
                 </Link>
-                {item.children && item.children.length > 1 && (
-                  <ul className="mb-1 ml-4 border-l border-slate-200 pl-3">
-                    {item.children.map((c) => (
-                      <li key={c.label}>
-                        <Link href={c.href} className="block rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:text-solima-red">
-                          {c.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </li>
-            ))}
-          </ul>
-        </nav>
+              {NAV.map((item) => {
+                const active = pathname === item.href || item.children?.some((c) => c.href === pathname);
+                const subs = item.children && item.children.length > 1 ? item.children : null;
+                const open = openSection === item.label;
+                return (
+                  <li key={item.label}>
+                    {subs ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setOpenSection(open ? null : item.label)}
+                          aria-expanded={open}
+                          className={`flex min-h-12 w-full items-center justify-between rounded-2xl px-4 text-left text-[15px] font-semibold transition ${active ? "text-solima-red" : "text-solima-ink"} ${open ? "bg-solima-pearl" : "hover:bg-solima-pearl"}`}
+                        >
+                          {item.label}
+                          <Icon name="chevron-down" className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={2.5} />
+                        </button>
+                        <div className={`grid transition-all duration-300 ease-out ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                          <ul className={`overflow-hidden ${open ? "" : "invisible"}`}>
+                            {subs.map((c) => (
+                              <li key={c.label}>
+                                <Link href={c.href} className="ml-5 flex min-h-11 items-center border-l-2 border-red-100 pl-4 text-sm font-medium text-slate-600 hover:border-solima-red hover:text-solima-red">
+                                  {c.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </>
+                    ) : (
+                      <Link href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center rounded-2xl px-4 text-[15px] font-semibold ${active ? "bg-red-50 text-solima-red" : "text-solima-ink hover:bg-solima-pearl"}`}>
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mx-auto mt-4 grid max-w-2xl gap-2 border-t border-slate-100 pt-4 min-[400px]:grid-cols-2">
+              <Link href="/don" className="btn-primary min-h-12 rounded-2xl">
+                <Icon name="heart" className="h-4 w-4 fill-white" /> Faire un don
+              </Link>
+              <Link href="/benevoles" className="btn-secondary min-h-12 rounded-2xl">
+                <Icon name="users" className="h-4 w-4" /> Devenir bénévole
+              </Link>
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );

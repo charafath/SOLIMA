@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../icons";
 import { getEmbedVideoUrl } from "@/lib/video";
 
@@ -43,6 +44,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
   const [paused, setPaused] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
 
+  const touchX = useRef<number | null>(null);
   const go = useCallback((i: number) => setIndex((i + SLIDES.length) % SLIDES.length), []);
 
   // Défilement automatique, sauf survol/focus, vidéo ouverte ou préférence « réduire les animations ».
@@ -63,9 +65,16 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
   const embed = getEmbedVideoUrl(videoUrl);
 
   return (
-    <section aria-roledescription="carrousel" aria-label="À la une" className="mx-auto max-w-7xl px-4 pt-5">
+    <section aria-roledescription="carrousel" aria-label="À la une" className="mx-auto max-w-7xl px-3 pt-3 sm:px-4 sm:pt-5">
       <div
-        className="relative h-[470px] overflow-hidden rounded-3xl bg-slate-900 sm:h-[480px] lg:h-[520px]"
+        className="relative h-[min(600px,max(460px,calc(100svh-6.5rem)))] touch-pan-y overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-xl shadow-slate-900/10 sm:h-[480px] sm:rounded-3xl lg:h-[520px]"
+        onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
+        onTouchEnd={(e) => {
+          // glisser du doigt : diapositive suivante / précédente
+          const dx = touchX.current === null ? 0 : e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 45) go(index + (dx < 0 ? 1 : -1));
+          touchX.current = null; setPaused(false);
+        }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
@@ -83,23 +92,36 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
               fill
               priority={i === 0}
               sizes="(min-width: 1280px) 1280px, 100vw"
-              className={`object-cover object-[70%_center] ${i === index ? "animate-kenburns" : ""}`}
+              className={`object-cover object-[62%_center] sm:object-[70%_center] ${i === index ? "animate-kenburns" : ""}`}
             />
             {/* voile sombre à gauche pour la lisibilité du texte */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/45 to-transparent sm:via-slate-900/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/10 sm:bg-gradient-to-r sm:from-slate-950/80 sm:via-slate-900/35 sm:to-transparent" />
             {/* virgule rouge décorative en bas à gauche */}
             <div
-              className="absolute bottom-0 left-0 h-40 w-2/5 bg-solima-red"
+              className="absolute bottom-0 left-0 hidden h-40 w-2/5 bg-solima-red sm:block"
               style={{ clipPath: "polygon(0 45%, 100% 100%, 0 100%)" }}
               aria-hidden="true"
             />
 
-            <div className={`absolute inset-0 flex flex-col justify-center px-6 pb-16 pt-6 transition-all delay-200 duration-700 sm:px-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
-              <h1 className="max-w-xl font-display text-3xl font-extrabold leading-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
+            <div className={`absolute inset-0 flex flex-col justify-end px-5 pb-14 pt-6 transition-all delay-200 duration-700 min-[390px]:px-6 sm:justify-center sm:px-16 sm:pb-16 lg:px-24 ${i === index ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
+              <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em] text-white ring-1 ring-white/25 backdrop-blur-sm sm:hidden">
+                <span className="h-1.5 w-1.5 rounded-full bg-solima-red" aria-hidden="true" /> France · Bénin
+              </span>
+              {/* un seul titre principal par page : les autres diapositives utilisent un paragraphe */}
+              {(() => { const T = i === 0 ? "h1" : "p"; return (
+              <T className="max-w-xl text-balance font-display text-[1.65rem] font-extrabold leading-[1.15] text-white drop-shadow min-[390px]:text-[1.85rem] sm:text-4xl sm:leading-tight lg:text-5xl">
                 {s.before}
-                <span className="whitespace-nowrap rounded-md bg-solima-red px-2 pb-0.5">{s.highlight}</span>
-              </h1>
-              <p className="mt-4 max-w-md text-base font-medium text-white/95 sm:text-lg">{s.subtitle}</p>
+                <span className="whitespace-nowrap rounded-md bg-solima-red px-2 pb-0.5 [box-decoration-break:clone]">{s.highlight}</span>
+              </T>); })()}
+              <p className="mt-3 max-w-md text-[15px] font-medium leading-relaxed text-white/90 sm:mt-4 sm:text-lg">{s.subtitle}</p>
+              <div className="mt-5 flex flex-col gap-2.5 min-[400px]:flex-row sm:mt-6">
+                <Link href="/don" tabIndex={i === index ? 0 : -1} className="btn-primary min-h-12 rounded-full px-6 shadow-lg shadow-red-950/30">
+                  <Icon name="heart" className="h-4 w-4 fill-white" /> Faire un don
+                </Link>
+                <Link href="/actions" tabIndex={i === index ? 0 : -1} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white/15 px-6 text-sm font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm transition hover:bg-white/25 active:scale-[.98]">
+                  Découvrir nos actions <Icon name="arrow-right" className="h-4 w-4" />
+                </Link>
+              </div>
 
               {s.quote && (
                 <figure className="mt-7 hidden max-w-md items-start gap-3 rounded-2xl bg-slate-950/70 px-5 py-3.5 backdrop-blur-sm sm:flex">
@@ -119,9 +141,9 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
             type="button"
             onClick={() => setVideoOpen(true)}
             aria-label="Lire la vidéo de présentation"
-            className="absolute bottom-16 right-6 z-10 inline-flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-white/15 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-white/30 sm:bottom-auto sm:right-auto sm:top-1/2 sm:h-[72px] sm:w-[72px] sm:-translate-y-1/2 lg:left-[47%]"
+            className="absolute right-4 top-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-white/15 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-white/30 sm:right-auto sm:top-1/2 sm:h-[72px] sm:w-[72px] sm:-translate-y-1/2 sm:border-4 lg:left-[47%]"
           >
-            <Icon name="play" className="ml-1 h-7 w-7" />
+            <Icon name="play" className="ml-0.5 h-5 w-5 sm:ml-1 sm:h-7 sm:w-7" />
           </button>
         ) : null}
 
@@ -142,7 +164,7 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
           <Icon name="chevron-right" strokeWidth={2.5} />
         </button>
 
-        <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-2" role="tablist" aria-label="Choisir une diapositive">
+        <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 sm:bottom-3" role="tablist" aria-label="Choisir une diapositive">
           {SLIDES.map((s, i) => (
             <button
               key={s.image}
@@ -151,8 +173,11 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
               aria-selected={i === index}
               aria-label={`Diapositive ${i + 1}`}
               onClick={() => go(i)}
-              className={`h-2.5 rounded-full transition-all ${i === index ? "w-6 bg-solima-red" : "w-2.5 bg-white/90 hover:bg-white"}`}
-            />
+              className="group inline-flex h-10 items-center px-2.5"
+            >
+              {/* point visible petit, zone tactile de 40 px */}
+              <span className={`block h-2 rounded-full transition-all duration-500 ${i === index ? "w-8 bg-solima-red" : "w-2 bg-white/70 group-hover:bg-white"}`} />
+            </button>
           ))}
         </div>
       </div>

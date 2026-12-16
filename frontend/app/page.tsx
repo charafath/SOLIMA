@@ -26,9 +26,9 @@ export default async function HomePage() {
         <NewsFeed />
       </div>
 
-      <section className="mx-auto max-w-7xl px-4 pb-14">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b1730] to-[#111c34] p-8 text-white shadow-xl sm:p-10">
-          <div className="absolute -right-10 -top-10 h-56 w-56 rounded-bl-[120px] bg-gradient-to-br from-solima-red to-[#7f1010] opacity-90" aria-hidden="true" />
+      <section className="mx-auto max-w-7xl px-3 pb-14 sm:px-4">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#0b1730] to-[#111c34] p-6 text-white shadow-xl min-[390px]:p-7 sm:rounded-3xl sm:p-10">
+          <div className="absolute -right-10 -top-10 h-28 w-28 rounded-bl-[80px] bg-gradient-to-br from-solima-red to-[#7f1010] opacity-90 sm:h-56 sm:w-56 sm:rounded-bl-[120px]" aria-hidden="true" />
           <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-5">
               <span className="hidden shrink-0 rounded-2xl bg-white p-2.5 shadow-lg sm:block">
@@ -36,7 +36,7 @@ export default async function HomePage() {
               </span>
               <div className="max-w-2xl">
                 <p className="text-xs font-bold uppercase tracking-[.18em] text-red-400">Rejoignez l&apos;équipe</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold md:text-3xl">
+                <h2 className="mt-2 text-balance font-display text-[1.45rem] font-extrabold leading-snug min-[390px]:text-2xl md:text-3xl">
                   Médecins, kinésithérapeutes, infirmiers ou partenaires ?
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-300 md:text-base">
@@ -44,13 +44,13 @@ export default async function HomePage() {
                 </p>
               </div>
             </div>
-            <div className="relative flex flex-wrap gap-3">
-              <Link href="/benevoles" className="btn-primary inline-flex items-center gap-2">
+            <div className="relative flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap">
+              <Link href="/benevoles" className="btn-primary min-h-12 inline-flex items-center gap-2">
                 Déposer ma candidature <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
               <Link
                 href="/devenir-partenaire"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]"
               >
                 <Icon name="handshake" className="h-4 w-4" /> Devenir partenaire
               </Link>
