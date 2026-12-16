@@ -256,10 +256,11 @@ class SolimaApiTest extends TestCase
         };
         $newUser = fn (string $role) => ['name' => 'Compte '.$role, 'email' => Str::random(6).'@example.org', 'role' => $role];
 
-        // Administrateur : comptes internes (jamais un autre administrateur) et candidatures.
+        // Administrateur : comptes internes, y compris d'autres administrateurs (jamais Super-Admin), et candidatures.
         $as('administrateur');
         $this->postJson('/api/admin/users', $newUser('tresoriere'))->assertCreated();
-        $this->postJson('/api/admin/users', $newUser('administrateur'))->assertUnprocessable();
+        $this->postJson('/api/admin/users', $newUser('administrateur'))->assertCreated()->assertJsonPath('user.role', 'administrateur');
+        $this->postJson('/api/admin/users', $newUser('Super-Admin'))->assertUnprocessable();
         $this->getJson('/api/partner-applications')->assertOk();
 
         // Directeur général : supervision et validation, pas de création de comptes ni de contenu.

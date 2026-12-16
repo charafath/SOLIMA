@@ -17,7 +17,8 @@ class AdminUserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
-            'role' => ['required', 'in:directeur_general,tresoriere,secretaire,partenaire'],
+            // Un administrateur peut nommer d'autres administrateurs ; le rôle technique Super-Admin reste hors de l'interface.
+            'role' => ['required', 'in:administrateur,directeur_general,tresoriere,secretaire,partenaire'],
         ]);
 
         $temporaryPassword = Str::password(24);
