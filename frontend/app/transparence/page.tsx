@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SERVER_API_URL } from "@/lib/server-api";
 import PageHero from "@/components/PageHero";
 import { Icon, type IconName } from "@/components/icons";
+import { getSlots, slotImage } from "@/lib/slots";
 export const metadata: Metadata = {
   title: "Transparence & Documents officiels",
   description: "Rapports moraux, bilans financiers et statuts de l'association SOLIMA.",
@@ -44,6 +45,7 @@ async function getDocs(): Promise<PublicDoc[]> {
 }
 
 export default async function TransparencePage() {
+  const slots = await getSlots();
   const docs = await getDocs();
 
   return (
@@ -52,7 +54,7 @@ export default async function TransparencePage() {
         eyebrow="Gouvernance & éthique"
         title={<>Transparence <span className="text-red-400">financière et morale</span></>}
         text="Statuts, rapports et comptes publiés chaque année pour nos donateurs et partenaires."
-        image="/images/hero-1.jpg"
+        image={slotImage(slots, "page-transparence")}
       />
 
       <section className="relative z-10 mx-auto -mt-8 grid max-w-5xl gap-4 px-4 sm:grid-cols-3">

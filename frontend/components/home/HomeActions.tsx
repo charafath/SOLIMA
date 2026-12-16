@@ -3,14 +3,15 @@ import Link from "next/link";
 import { Icon, type IconName } from "../icons";
 import PaymentLogos from "./PaymentLogos";
 import Reveal from "../Reveal";
+import { isRemote, slotImage, type SlotImages, type SlotKey } from "@/lib/slots";
 
-const ACTIONS: { title: string; text: string; image: string; icon: IconName; href: string }[] = [
-  { title: "Soins primaires", text: "Des soins de qualité pour tous.", image: "/images/action-soins.jpg", icon: "plus", href: "/actions" },
-  { title: "Rééducation fonctionnelle", text: "Retrouver l’autonomie.", image: "/images/action-reeducation.jpg", icon: "accessibility", href: "/actions" },
-  { title: "Inclusion & handicap", text: "Une société plus inclusive.", image: "/images/action-inclusion.jpg", icon: "users", href: "/actions" },
+const ACTIONS: { title: string; text: string; slot: SlotKey; icon: IconName; href: string }[] = [
+  { title: "Soins primaires", text: "Des soins de qualité pour tous.", slot: "accueil-soins", icon: "plus", href: "/actions" },
+  { title: "Rééducation fonctionnelle", text: "Retrouver l’autonomie.", slot: "accueil-reeducation", icon: "accessibility", href: "/actions" },
+  { title: "Inclusion & handicap", text: "Une société plus inclusive.", slot: "accueil-inclusion", icon: "users", href: "/actions" },
 ];
 
-export default function HomeActions() {
+export default function HomeActions({ slots = {} }: { slots?: SlotImages }) {
   return (
     <section aria-labelledby="actions-title" className="mx-auto max-w-7xl px-4 py-8">
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -32,8 +33,9 @@ export default function HomeActions() {
                 >
                   <span className="relative block h-36 overflow-hidden min-[480px]:h-44 sm:h-36">
                     <Image
-                      src={a.image}
-                      alt=""
+                      src={slotImage(slots, a.slot)}
+                      alt={slots[a.slot]?.alt ?? ""}
+                      unoptimized={isRemote(slotImage(slots, a.slot))}
                       fill
                       sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 100vw"
                       className="object-cover transition duration-500 group-hover:scale-105"

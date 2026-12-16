@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from "react";
 import type { ActionMediaItem } from "../types/media";
 import { getEmbedVideoUrl } from "@/lib/video";
+import MediaComments from "./MediaComments";
 
 interface ActionMediaFeedProps {
   items: ActionMediaItem[];
@@ -34,6 +35,7 @@ export default function ActionMediaFeed({
   const [filter, setFilter] = useState<"all" | "image" | "gallery" | "video">("all");
   const [activeGallery, setActiveGallery] = useState<ActionMediaItem | null>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number>(0);
+  const [commentsFor, setCommentsFor] = useState<ActionMediaItem | null>(null);
 
   const filtered = (filter === "all" ? items : items.filter((item) => item.media_type === filter)).slice(
     0,
@@ -195,6 +197,13 @@ export default function ActionMediaFeed({
                     </p>
                   )}
 
+                  {!onDelete && (
+                    <button type="button" data-open-comments onClick={() => setCommentsFor(item)}
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-solima-red hover:underline">
+                      💬 {item.comments_count ? `Commentaires (${item.comments_count})` : "Commenter"}
+                    </button>
+                  )}
+
                   {onDelete && (
                     <button
                       type="button"
@@ -236,6 +245,8 @@ export default function ActionMediaFeed({
           ))}
         </div>
       )}
+
+      {commentsFor && <MediaComments item={commentsFor} onClose={() => setCommentsFor(null)} />}
 
       {activeGallery && (
         <div

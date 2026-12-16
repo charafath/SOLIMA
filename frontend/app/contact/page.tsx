@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import { Icon, type IconName } from "@/components/icons";
 import SocialLinks, { getSocials } from "@/components/SocialLinks";
+import { getSlots, slotImage } from "@/lib/slots";
 
 export const metadata: Metadata = { title: "Contact & FAQ" };
 
@@ -37,6 +38,7 @@ const CARDS: { icon: IconName; title: string; text: string; href: string; cta: s
 ];
 
 export default async function ContactPage() {
+  const slots = await getSlots();
   const socials = await getSocials();
   return (
     <div className="bg-solima-pearl">
@@ -44,7 +46,7 @@ export default async function ContactPage() {
         eyebrow="Contact & FAQ"
         title={<>Parlons de votre <span className="text-red-400">projet solidaire</span></>}
         text="Une question, une proposition ? Nous répondons rapidement."
-        image="/images/hero-3.jpg"
+        image={slotImage(slots, "page-contact")}
       />
 
       <section className="relative z-10 mx-auto -mt-8 grid max-w-5xl gap-4 px-4 sm:grid-cols-3">

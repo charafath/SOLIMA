@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Support\DatabaseMediaAdapter;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
@@ -23,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Disque « database » : photos gardées dans la base (MEDIA_DISK=database sur Render).
+        Storage::extend('database', function ($app, array $config) {
+            $adapter = new DatabaseMediaAdapter;
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
+
         // Transport Brevo (API HTTP v3). La clé reste côté serveur, jamais dans le frontend.
         Mail::extend('brevo', function () {
             $key = config('services.brevo.key');

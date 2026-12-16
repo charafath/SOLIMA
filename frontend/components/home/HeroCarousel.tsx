@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { isRemote } from "@/lib/slots";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../icons";
@@ -39,7 +40,8 @@ const SLIDES: Slide[] = [
 
 const INTERVAL_MS = 7000;
 
-export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null }) {
+/** images : photos choisies dans Tableau de bord → Emplacements (sinon celles d’origine). */
+export default function HeroCarousel({ videoUrl, images = [] }: { videoUrl?: string | null; images?: ({ src: string; alt: string } | undefined)[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
@@ -89,8 +91,9 @@ export default function HeroCarousel({ videoUrl }: { videoUrl?: string | null })
             {/* photos panoramiques (≈ 2,6:1) : en paysage sur mobile pour ne pas les recadrer ni les agrandir */}
             <div className="relative aspect-[2/1] overflow-hidden sm:absolute sm:inset-0 sm:aspect-auto">
               <Image
-                src={s.image}
-                alt=""
+                src={images[i]?.src ?? s.image}
+                alt={images[i]?.alt ?? ""}
+                unoptimized={isRemote(images[i]?.src ?? "")}
                 fill
                 priority={i === 0}
                 sizes="(min-width: 1280px) 1280px, 100vw"

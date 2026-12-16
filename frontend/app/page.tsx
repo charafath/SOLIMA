@@ -7,19 +7,21 @@ import HomeStats from "@/components/home/HomeStats";
 import HomeActions from "@/components/home/HomeActions";
 import HomeMissions from "@/components/home/HomeMissions";
 import { Icon } from "@/components/icons";
+import { getSlots } from "@/lib/slots";
 
 export default async function HomePage() {
   // Vidéo du bouton « lecture » : NEXT_PUBLIC_HERO_VIDEO_URL, sinon la dernière vidéo publiée depuis l'espace terrain.
-  const feed = await getMediaFeed();
+  const [feed, slots] = await Promise.all([getMediaFeed(), getSlots()]);
+  const slides = (["accueil-diapo-1", "accueil-diapo-2", "accueil-diapo-3"] as const).map((k) => slots[k] && { src: slots[k].image_url, alt: slots[k].alt ?? "" });
   const heroVideo =
     process.env.NEXT_PUBLIC_HERO_VIDEO_URL || feed.find((i) => i.media_type === "video" && i.video_url)?.video_url || null;
 
   // Chaque section lit l'API et se masque si elle est vide : un contenu publié depuis le tableau de bord apparaît seul.
   return (
     <div className="bg-[#eef1f6]">
-      <HeroCarousel videoUrl={heroVideo} />
+      <HeroCarousel videoUrl={heroVideo} images={slides} />
       <HomeStats />
-      <HomeActions />
+      <HomeActions slots={slots} />
       <HomeMissions />
 
       <div id="actualites" className="scroll-mt-24">

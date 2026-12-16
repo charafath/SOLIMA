@@ -5,6 +5,7 @@ import ActionMediaSection from "@/components/ActionMediaSection";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { Icon, type IconName } from "@/components/icons";
+import { getSlots, slotImage } from "@/lib/slots";
 
 export const metadata: Metadata = {
   title: "Nos actions & pôles d'intervention",
@@ -42,14 +43,15 @@ const poles: { id: string; n: string; title: string; text: string; image: string
   },
 ];
 
-export default function ActionsPage() {
+export default async function ActionsPage() {
+  const slots = await getSlots();
   return (
     <div className="bg-white">
       <PageHero
         eyebrow="Sur le terrain"
         title={<>Nos pôles d&apos;intervention au <span className="text-red-400">Bénin</span></>}
         text="Soigner, rééduquer, inclure : trois pôles complémentaires, menés avec les acteurs locaux."
-        image="/images/hero-2.jpg"
+        image={slotImage(slots, "page-actions")}
         chips={poles.map((p) => ({ icon: p.icon, label: p.title }))}
       />
 

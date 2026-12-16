@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Icon, type IconName } from "./icons";
+import { isRemote } from "@/lib/slots";
 
 type Props = {
   eyebrow: string;
@@ -15,7 +16,7 @@ type Props = {
 export default function PageHero({ eyebrow, title, text, image, chips, children }: Props) {
   return (
     <section className="relative isolate overflow-hidden bg-[#0b1730] text-white">
-      <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-45" />
+      <Image src={image} alt="" unoptimized={isRemote(image)} fill priority sizes="100vw" className="-z-10 object-cover opacity-45" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0b1730] via-[#0b1730]/85 to-[#0b1730]/30" aria-hidden="true" />
       <div className="absolute -bottom-10 -right-10 -z-10 h-24 w-24 rounded-tl-[70px] bg-solima-red/80 sm:-bottom-16 sm:-right-16 sm:h-56 sm:w-56 sm:rounded-tl-[120px]" aria-hidden="true" />
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-9 sm:px-4 sm:py-20">

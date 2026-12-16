@@ -289,6 +289,61 @@ class SolimaApiTest extends TestCase
         $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
     }
 
+    /** Photos gardées dans la base, emplacements du site et commentaires du public validés avant affichage. */
+    public function test_site_slots_database_media_and_comments(): void
+    {
+        config(['filesystems.media_disk' => 'database']);
+        $secretary = User::factory()->create(['is_active' => true]);
+        $secretary->assignRole('secretaire');
+        $this->actingAs($secretary, 'sanctum');
+
+        // Une grande photo envoyée est réduite (1920 px max) et gardée dans la base.
+        $big = UploadedFile::fake()->image('grande.png', 3000, 2000);
+        $post = $this->post('/api/media-posts', ['title' => 'Mission Parakou', 'excerpt' => 'Légende de la photo', 'media_type' => 'image', 'cover_image' => $big], ['Accept' => 'application/json'])
+            ->assertCreated()->json('data');
+        $this->assertSame(1, DB::table('media_files')->count());
+        $path = DB::table('media_files')->value('path');
+        $this->assertStringContainsString('/api/media-files/'.$path, $post['cover_image_url']);
+        $served = $this->get('/api/media-files/'.$path)->assertOk();
+        // Réduction seulement si PHP sait écrire du JPEG (GD avec JPEG, installé dans l'image Docker).
+        $this->assertSame(function_exists('imagejpeg') ? 1920 : 3000, getimagesizefromstring($served->getContent())[0]);
+        $this->assertSame(function_exists('imagejpeg') ? 'image/jpeg' : 'image/png', $served->headers->get('Content-Type'));
+
+        // Emplacements : photo envoyée, puis photo déjà publiée, puis retour à l'origine.
+        $this->post('/api/admin/site-slots/accueil-diapo-1', ['image' => UploadedFile::fake()->image('diapo.png', 800, 400), 'alt' => 'Équipe SOLIMA'], ['Accept' => 'application/json'])->assertOk();
+        $this->assertSame(2, DB::table('media_files')->count());
+        $this->getJson('/api/public/site-slots')->assertOk()->assertJsonPath('accueil-diapo-1.alt', 'Équipe SOLIMA');
+        $this->postJson('/api/admin/site-slots/accueil-diapo-1', ['media_post_id' => $post['id']])->assertOk();
+        $this->assertSame(1, DB::table('media_files')->count()); // l'ancienne photo de l'emplacement est supprimée, pas celle de la publication
+        $this->postJson('/api/admin/site-slots/page-inconnue', ['media_post_id' => $post['id']])->assertNotFound();
+        $this->postJson('/api/admin/site-slots/page-actions', [])->assertUnprocessable();
+        $this->deleteJson('/api/admin/site-slots/accueil-diapo-1')->assertOk();
+        $this->assertSame(1, DB::table('media_files')->count());
+        $this->getJson('/api/public/site-slots')->assertOk()->assertExactJson([]);
+
+        // Commentaires : invisibles tant qu'ils ne sont pas validés.
+        $this->app['auth']->forgetGuards();
+        $this->postJson("/api/public/media-posts/{$post['id']}/comments", ['author_name' => 'Awa', 'body' => '<b>Bravo</b> à toute l’équipe !'])->assertCreated();
+        $this->postJson("/api/public/media-posts/{$post['id']}/comments", ['author_name' => 'Robot', 'body' => 'spam', 'website' => 'http://spam.example'])->assertCreated();
+        $this->postJson("/api/public/media-posts/{$post['id']}/comments", ['author_name' => '', 'body' => ''])->assertUnprocessable();
+        $this->assertSame(1, DB::table('media_comments')->count());
+        $this->getJson("/api/public/media-posts/{$post['id']}/comments")->assertOk()->assertJsonCount(0);
+        $this->getJson('/api/admin/media-comments')->assertUnauthorized();
+
+        $treso = User::factory()->create(['is_active' => true]);
+        $treso->assignRole('tresoriere');
+        $this->actingAs($treso, 'sanctum');
+        $this->getJson('/api/admin/media-comments')->assertForbidden();
+        $this->postJson('/api/admin/site-slots/page-actions', ['media_post_id' => $post['id']])->assertForbidden();
+
+        $this->actingAs($secretary, 'sanctum');
+        $pending = $this->getJson('/api/admin/media-comments')->assertOk()->assertJsonCount(1)->assertJsonPath('0.post_title', 'Mission Parakou')->json('0.id');
+        $this->patchJson("/api/admin/media-comments/{$pending}", ['action' => 'approve'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->getJson("/api/public/media-posts/{$post['id']}/comments")->assertOk()->assertJsonCount(1)->assertJsonPath('0.body', 'Bravo à toute l’équipe !');
+        $this->getJson('/api/public/media-feed')->assertOk()->assertJsonPath('data.0.comments_count', 1);
+    }
+
     /** Paiement Mobile Money direct : réglé par l'administration, proposé au donateur seulement s'il est activé. */
     public function test_mobile_money_settings_and_pledge(): void
     {

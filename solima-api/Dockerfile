@@ -2,8 +2,9 @@
 FROM php:8.4-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev libzip-dev unzip git \
-    && docker-php-ext-install pdo_pgsql zip opcache bcmath \
+    && apt-get install -y --no-install-recommends libpq-dev libzip-dev unzip git libpng-dev libjpeg62-turbo-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install pdo_pgsql zip opcache bcmath gd \
     && rm -rf /var/lib/apt/lists/* \
     && a2enmod rewrite headers
 

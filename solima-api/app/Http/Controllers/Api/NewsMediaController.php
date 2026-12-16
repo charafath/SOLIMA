@@ -16,6 +16,7 @@ class NewsMediaController extends Controller
     {
         $posts = NewsPost::query()
             ->published()
+            ->withCount(['comments as comments_count' => fn ($q) => $q->where('status', 'approved')])
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->limit(60)

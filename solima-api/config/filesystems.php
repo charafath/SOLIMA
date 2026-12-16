@@ -53,6 +53,11 @@ return [
             'report' => false,
         ],
 
+        // Photos publiées gardées dans la base de données (voir App\Support\DatabaseMediaAdapter).
+        'database' => [
+            'driver' => 'database',
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

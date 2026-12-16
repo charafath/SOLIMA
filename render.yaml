@@ -51,10 +51,10 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: database
-      # Fichiers sur le disque du serveur pour démarrer. ATTENTION : effacés à chaque redéploiement.
-      # Pour les conserver : stockage R2 (voir docs/DEPLOIEMENT.md), puis MEDIA_DISK=s3, VOLUNTEER_DISK=s3_private.
+      # Photos publiées et images des emplacements gardées dans la base PostgreSQL (le disque Render est effacé à chaque redéploiement).
+      # CV et diplômes : toujours sur le disque ; pour les conserver, stockage R2 (voir docs/DEPLOIEMENT.md) puis VOLUNTEER_DISK=s3_private.
       - key: MEDIA_DISK
-        value: public
+        value: database
       - key: VOLUNTEER_DISK
         value: local
       - key: FILESYSTEM_DISK

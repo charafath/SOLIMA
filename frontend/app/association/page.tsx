@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { Icon, type IconName } from "@/components/icons";
+import { getSlots, slotImage } from "@/lib/slots";
 
 export const metadata = { title: "L’association" };
 
@@ -18,14 +19,15 @@ const VALUES: { icon: IconName; title: string; text: string }[] = [
   { icon: "globe", title: "France ↔ Bénin", text: "Une équipe des deux côtés, au service du terrain." },
 ];
 
-export default function AssociationPage() {
+export default async function AssociationPage() {
+  const slots = await getSlots();
   return (
     <div className="bg-white">
       <PageHero
         eyebrow="Qui sommes-nous ?"
         title={<>Solidarité Médicale <span className="text-red-400">pour l’Afrique</span></>}
         text="Améliorer l’accès aux soins, à la rééducation et à l’inclusion, en lien avec les acteurs locaux."
-        image="/images/hero-1.jpg"
+        image={slotImage(slots, "page-association")}
         chips={[{ icon: "pin", label: "Parakou, Bénin" }, { icon: "globe", label: "France" }, { icon: "heart", label: "Association solidaire" }]}
       />
 

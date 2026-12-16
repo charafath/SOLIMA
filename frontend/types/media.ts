@@ -12,4 +12,6 @@ export interface ActionMediaItem {
   video_url?: string | null;
   gallery_urls?: string[];
   published_at?: string | null;
+  /** Commentaires du public déjà validés. */
+  comments_count?: number;
 }

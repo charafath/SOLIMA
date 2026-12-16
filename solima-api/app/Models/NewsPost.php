@@ -55,6 +55,12 @@ class NewsPost extends Model
         });
     }
 
+    /** Commentaires du public (affichés après validation). */
+    public function comments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MediaComment::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);
@@ -116,6 +122,7 @@ class NewsPost extends Model
             'video_url' => $this->video_url,
             'gallery_urls' => $this->gallery_urls_resolved,
             'published_at' => $this->published_at?->toIso8601String(),
+            'comments_count' => (int) ($this->getAttributes()['comments_count'] ?? 0),
         ];
     }
 }

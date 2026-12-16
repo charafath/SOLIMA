@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 
 import { SERVER_API_URL } from "@/lib/server-api";
 import { DEMO_MISSIONS, withDemo } from "@/lib/demo-content";
+import { getSlots, slotImage } from "@/lib/slots";
 export const metadata: Metadata = {
   title: "Missions au Bénin",
   description: "Calendrier et bilans des missions humanitaires et médicales de SOLIMA au Bénin.",
@@ -37,6 +38,7 @@ async function getMissions(): Promise<Mission[]> {
 }
 
 export default async function MissionsPage() {
+  const slots = await getSlots();
   const missions = withDemo(await getMissions(), DEMO_MISSIONS);
 
   return (
@@ -45,7 +47,7 @@ export default async function MissionsPage() {
         eyebrow="Calendrier & bilans"
         title={<>Nos missions au <span className="text-red-400">Bénin</span></>}
         text="Les interventions réalisées et celles en préparation."
-        image="/images/hero-3.jpg"
+        image={slotImage(slots, "page-missions")}
         chips={[{ icon: "pin", label: "Parakou · Borgou" }, { icon: "stethoscope", label: "Missions médicales" }, { icon: "handshake", label: "Avec les structures locales" }]}
       />
 
