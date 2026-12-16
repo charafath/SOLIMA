@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\MailDiagnosticController;
+use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContentAdminController;
 use App\Http\Controllers\Api\DashboardController;
@@ -23,6 +24,7 @@ Route::get('/public/missions', [PublicContentController::class, 'missions']);
 Route::get('/public/news', [PublicContentController::class, 'news']);
 Route::get('/public/documents', [PublicContentController::class, 'documents']);
 Route::get('/public/socials', [PublicContentController::class, 'socials']);
+Route::get('/public/payment-methods', [PaymentMethodController::class, 'publicIndex']);
 
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login']);
@@ -52,6 +54,8 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function 
         Route::get('/admin/users', [AdminUserController::class, 'index']);
         Route::post('/admin/users', [AdminUserController::class, 'store']);
         Route::patch('/admin/users/{user}', [AdminUserController::class, 'update']);
+        Route::get('/admin/payment-methods', [PaymentMethodController::class, 'index']);
+        Route::put('/admin/payment-methods/{operator}', [PaymentMethodController::class, 'update']);
         Route::get('/admin/mail-status', [MailDiagnosticController::class, 'status']);
         Route::post('/admin/mail-test', [MailDiagnosticController::class, 'test']);
     });

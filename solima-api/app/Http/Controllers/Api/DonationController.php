@@ -7,6 +7,7 @@ use App\Models\Donation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class DonationController extends Controller
 {
@@ -30,13 +31,17 @@ class DonationController extends Controller
             'amount' => ['required', 'integer', 'min:500', 'max:100000000'],
             'donor_name' => ['required', 'string', 'max:120'],
             'donor_email' => ['required', 'email', 'max:160'],
-            'donor_phone' => ['nullable', 'string', 'max:30'],
+            'donor_phone' => ['nullable', 'string', 'max:30', 'required_with:operator'],
             'consent_given' => ['accepted'],
-        ]);
+            // Paiement Mobile Money direct : uniquement un opérateur activé par l’administration.
+            'operator' => ['nullable', Rule::exists('payment_methods', 'operator')->where('enabled', true)],
+        ], ['donor_phone.required_with' => 'Indiquez le numéro de téléphone qui va payer.', 'operator.exists' => 'Ce moyen de paiement n’est pas disponible.']);
 
+        $operator = $data['operator'] ?? null;
+        unset($data['operator']);
         $donation = Donation::create($data + [
             'reference' => (string) Str::uuid(),
-            'provider' => 'promesse',
+            'provider' => $operator ?? 'promesse',
             'currency' => 'XOF',
             'status' => 'pledged',
             'consent_given' => true,
@@ -44,7 +49,9 @@ class DonationController extends Controller
 
         return response()->json([
             'reference' => $donation->reference,
-            'message' => 'Merci ! Votre promesse de don est enregistrée : notre trésorerie vous recontacte pour finaliser votre don.',
+            'message' => $operator
+                ? 'Merci ! Votre don est enregistré : finalisez le paiement sur votre téléphone. Notre trésorerie le confirmera dès réception.'
+                : 'Merci ! Votre promesse de don est enregistrée : notre trésorerie vous recontacte pour finaliser votre don.',
         ], 201);
     }
 

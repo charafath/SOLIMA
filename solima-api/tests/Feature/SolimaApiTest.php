@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -286,6 +287,42 @@ class SolimaApiTest extends TestCase
             $this->getJson($url)->assertForbidden();
         }
         $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
+    }
+
+    /** Paiement Mobile Money direct : réglé par l'administration, proposé au donateur seulement s'il est activé. */
+    public function test_mobile_money_settings_and_pledge(): void
+    {
+        $pledge = fn (array $extra = []) => ['amount' => 5000, 'donor_name' => 'Donateur Test', 'donor_email' => 'don@example.org', 'consent_given' => true] + $extra;
+
+        // Par défaut, aucun opérateur proposé ; la promesse classique fonctionne toujours.
+        $this->getJson('/api/public/payment-methods')->assertOk()->assertJsonCount(0);
+        $this->postJson('/api/donations/pledge', $pledge())->assertCreated();
+        $this->postJson('/api/donations/pledge', $pledge(['operator' => 'moov', 'donor_phone' => '0197000000']))->assertUnprocessable();
+
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('administrateur');
+        $this->actingAs($admin, 'sanctum');
+        $ok = ['enabled' => true, 'number' => '01 97 00 00 00', 'holder' => 'SOLIMA Association', 'instructions' => 'Confirmez avec votre code.', 'ussd_template' => '*855*1*1*1*{numero}*{numero}*{montant}*'];
+        $this->putJson('/api/admin/payment-methods/moov', ['enabled' => true, 'ussd_template' => '*855#'])->assertUnprocessable();
+        $this->putJson('/api/admin/payment-methods/moov', ['ussd_template' => 'tel:*855#'] + $ok)->assertUnprocessable();
+        $this->putJson('/api/admin/payment-methods/moov', ['ussd_template' => '*855*{pin}#'] + $ok)->assertUnprocessable();
+        $this->putJson('/api/admin/payment-methods/orange', $ok)->assertNotFound();
+        $this->putJson('/api/admin/payment-methods/moov', $ok)->assertOk();
+        $this->assertSame('0197000000', DB::table('payment_methods')->where('operator', 'moov')->value('number'));
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/public/payment-methods')->assertOk()->assertJsonCount(1)->assertJsonPath('0.operator', 'moov')->assertJsonPath('0.holder', 'SOLIMA Association');
+        $this->postJson('/api/donations/pledge', $pledge(['operator' => 'moov']))->assertUnprocessable(); // téléphone obligatoire
+        $this->postJson('/api/donations/pledge', $pledge(['operator' => 'mtn', 'donor_phone' => '0161000000']))->assertUnprocessable(); // non activé
+        $ref = $this->postJson('/api/donations/pledge', $pledge(['operator' => 'moov', 'donor_phone' => '0161000000']))->assertCreated()->json('reference');
+        $this->assertDatabaseHas('donations', ['reference' => $ref, 'provider' => 'moov', 'status' => 'pledged']);
+
+        // Réglages réservés aux administrateurs.
+        $treso = User::factory()->create(['is_active' => true]);
+        $treso->assignRole('tresoriere');
+        $this->actingAs($treso, 'sanctum');
+        $this->getJson('/api/admin/payment-methods')->assertForbidden();
+        $this->putJson('/api/admin/payment-methods/moov', $ok)->assertForbidden();
     }
 
     /** Réseaux sociaux saisis par l'administration : seuls les vrais domaines sont acceptés, un lien vide retire le réseau. */

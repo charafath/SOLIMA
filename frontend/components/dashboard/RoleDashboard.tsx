@@ -9,6 +9,7 @@ import AdminUserManager from "@/components/dashboard/AdminUserManager";
 import ContentManager from "@/components/dashboard/ContentManager";
 import PledgeManager from "@/components/dashboard/PledgeManager";
 import MailDiagnostic from "@/components/dashboard/MailDiagnostic";
+import PaymentSettings from "@/components/dashboard/PaymentSettings";
 import VolunteerManager from "@/components/dashboard/VolunteerManager";
 import MediaManager from "@/components/dashboard/MediaManager";
 import ReportsPanel from "@/components/dashboard/ReportsPanel";
@@ -29,7 +30,7 @@ const DOCS: NavItem = { label: "Documents", href: "/transparence", icon: "file" 
 const REPORTS: NavItem = { label: "Rapports & exports", href: "#rapports", icon: "chart" };
 
 const ROLE_INFO: Record<string, { label: string; description: string; nav: NavItem[] }> = {
-  admin: { label: "Administrateur", description: "Pilotage des accès, des demandes partenaires et de l’activité de SOLIMA.", nav: [DASH, PARTNERS, { label: "Utilisateurs", href: "#comptes", icon: "users" }, { label: "Dons", href: "#dons", icon: "wallet" }, { label: "Bénévoles", href: "#benevoles", icon: "stethoscope" }, CONTENT, { label: "Photos & vidéos", href: "#medias", icon: "play" }, MISSIONS, REPORTS, { label: "E-mails", href: "#emails", icon: "mail" }] },
+  admin: { label: "Administrateur", description: "Pilotage des accès, des demandes partenaires et de l’activité de SOLIMA.", nav: [DASH, PARTNERS, { label: "Utilisateurs", href: "#comptes", icon: "users" }, { label: "Dons", href: "#dons", icon: "wallet" }, { label: "Bénévoles", href: "#benevoles", icon: "stethoscope" }, CONTENT, { label: "Photos & vidéos", href: "#medias", icon: "play" }, MISSIONS, REPORTS, { label: "E-mails", href: "#emails", icon: "mail" }, { label: "Paramètres", href: "#parametres", icon: "wallet" }] },
   dg: { label: "Directeur Général", description: "Supervision des missions et des résultats, validation des demandes partenaires.", nav: [DASH, PARTNERS, MISSIONS, DOCS] },
   tresoriere: { label: "Trésorière", description: "Suivi des dons enregistrés et de la situation financière disponible.", nav: [DASH, { label: "Dons", href: "#dons", icon: "wallet" }, MISSIONS, REPORTS, DOCS] },
   secretaire: { label: "Secrétaire", description: "Suivi des missions, des contenus publiés et des documents de l’association.", nav: [DASH, CONTENT, MISSIONS] },
@@ -194,6 +195,7 @@ export default function RoleDashboard({ role }: { role: keyof typeof ROLE_INFO }
         {role === "admin" && <div id="medias" className="scroll-mt-4"><MediaManager /></div>}
         {(role === "admin" || role === "tresoriere") && <div id="rapports" className="scroll-mt-4"><ReportsPanel role={role} /></div>}
         {role === "admin" && <div id="emails" className="scroll-mt-4"><MailDiagnostic /></div>}
+        {role === "admin" && <div id="parametres" className="scroll-mt-4"><PaymentSettings /></div>}
 
         <p className="mt-6 text-xs text-slate-400">Les indicateurs reflètent uniquement les données effectivement enregistrées dans SOLIMA. Les données non disponibles ne sont pas estimées.</p>
       </div>
