@@ -1,26 +1,28 @@
 import { BrandIcon, SOCIAL_BRANDS, type SocialNetwork } from "./BrandLogos";
+import { SERVER_API_URL } from "@/lib/server-api";
 
-// Liens des pages officielles de SOLIMA (variables Vercel). Un réseau sans lien n'est pas affiché.
-const WHATSAPP = process.env.NEXT_PUBLIC_SOCIAL_WHATSAPP?.replace(/\D/g, "");
-const LINKS: Record<SocialNetwork, string | undefined> = {
-  facebook: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK,
-  instagram: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM,
-  whatsapp: WHATSAPP ? `https://wa.me/${WHATSAPP}` : undefined,
-  youtube: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE,
-  tiktok: process.env.NEXT_PUBLIC_SOCIAL_TIKTOK,
-  x: process.env.NEXT_PUBLIC_SOCIAL_X,
-};
+export type Social = { key: SocialNetwork; href: string; label: string; color: string; path: string };
 
-export const SOCIALS = (Object.keys(LINKS) as SocialNetwork[])
-  .filter((k) => LINKS[k])
-  .map((k) => ({ key: k, href: LINKS[k] as string, ...SOCIAL_BRANDS[k] }));
+/** Liens saisis par l'administration (Contenus → Réseaux sociaux). Un réseau sans lien n'est pas affiché. */
+export async function getSocials(): Promise<Social[]> {
+  try {
+    const res = await fetch(`${SERVER_API_URL}/public/socials`, { next: { revalidate: 300 } });
+    if (!res.ok) return [];
+    const rows: { network: string; url: string }[] = await res.json();
+    return rows
+      .filter((r) => r.network in SOCIAL_BRANDS && r.url.startsWith("https://"))
+      .map((r) => ({ key: r.network as SocialNetwork, href: r.url, ...SOCIAL_BRANDS[r.network as SocialNetwork] }));
+  } catch {
+    return []; // API indisponible : le site s'affiche sans les réseaux.
+  }
+}
 
 /** Boutons ronds aux couleurs officielles de chaque réseau. `labels` affiche aussi le nom (page Contact). */
-export default function SocialLinks({ labels = false, className = "" }: { labels?: boolean; className?: string }) {
-  if (!SOCIALS.length) return null;
+export default function SocialLinks({ socials, labels = false, className = "" }: { socials: Social[]; labels?: boolean; className?: string }) {
+  if (!socials.length) return null;
   return (
     <ul className={`flex flex-wrap items-center gap-3 ${className}`}>
-      {SOCIALS.map((s) => (
+      {socials.map((s) => (
         <li key={s.key}>
           <a
             href={s.href}

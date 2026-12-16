@@ -288,6 +288,39 @@ class SolimaApiTest extends TestCase
         $this->postJson('/api/admin/users', $newUser('partenaire'))->assertForbidden();
     }
 
+    /** Réseaux sociaux saisis par l'administration : seuls les vrais domaines sont acceptés, un lien vide retire le réseau. */
+    public function test_admin_manages_social_links(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('administrateur');
+        $this->actingAs($admin, 'sanctum');
+
+        $this->putJson('/api/admin/content/socials/facebook', ['url' => 'https://www.facebook.com/solima.afrique'])->assertOk();
+        $this->putJson('/api/admin/content/socials/instagram', ['url' => 'instagram.com/solima'])->assertOk()->assertJsonPath('url', 'https://instagram.com/solima');
+        $this->putJson('/api/admin/content/socials/whatsapp', ['url' => '+229 01 23 45 67 89'])->assertOk()->assertJsonPath('url', 'https://wa.me/2290123456789');
+        $this->putJson('/api/admin/content/socials/facebook', ['url' => 'https://facebook.com.pirate.example/x'])->assertUnprocessable();
+        $this->putJson('/api/admin/content/socials/youtube', ['url' => 'javascript:alert(1)'])->assertUnprocessable();
+        $this->putJson('/api/admin/content/socials/whatsapp', ['url' => '123'])->assertUnprocessable();
+        $this->putJson('/api/admin/content/socials/myspace', ['url' => 'https://myspace.com/x'])->assertNotFound();
+
+        $this->getJson('/api/public/socials')->assertOk()->assertJsonCount(3);
+        $this->putJson('/api/admin/content/socials/instagram', ['url' => ''])->assertOk();
+        $this->getJson('/api/public/socials')->assertJsonCount(2);
+
+        // Diagnostic e-mail : jamais le mot de passe, réservé aux administrateurs.
+        config(['mail.default' => 'log']);
+        $status = $this->getJson('/api/admin/mail-status')->assertOk();
+        $this->assertStringNotContainsString((string) config('mail.mailers.smtp.password'), json_encode($status->json()) ?: '');
+        $this->assertNotEmpty($status->json('problems'));
+        $this->postJson('/api/admin/mail-test')->assertOk()->assertJsonPath('ok', false);
+
+        $treso = User::factory()->create(['is_active' => true]);
+        $treso->assignRole('tresoriere');
+        $this->actingAs($treso, 'sanctum');
+        $this->getJson('/api/admin/mail-status')->assertForbidden();
+        $this->putJson('/api/admin/content/socials/facebook', ['url' => ''])->assertForbidden();
+    }
+
     /** Un administrateur liste les comptes, change un rôle et désactive un compte, jamais le sien ni le Super-Admin. */
     public function test_admin_can_change_role_and_toggle_accounts(): void
     {

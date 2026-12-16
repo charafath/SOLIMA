@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "./icons";
 import NewsletterForm from "./NewsletterForm";
-import SocialLinks, { SOCIALS } from "./SocialLinks";
+import SocialLinks, { getSocials } from "./SocialLinks";
 
 const LINKS = [
   { label: "Mentions légales", href: "/mentions-legales" },
@@ -11,7 +11,8 @@ const LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const socials = await getSocials();
   return (
     <footer className="bg-solima-ink text-slate-300">
       <NewsletterForm />
@@ -42,7 +43,7 @@ export default function SiteFooter() {
         </nav>
 
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          {SOCIALS.length > 0 && <div className="flex flex-col items-center gap-2 lg:items-end"><p className="text-xs font-bold uppercase tracking-[.14em] text-slate-400">Suivez-nous</p><SocialLinks /></div>}
+          {socials.length > 0 && <div className="flex flex-col items-center gap-2 lg:items-end"><p className="text-xs font-bold uppercase tracking-[.14em] text-slate-400">Suivez-nous</p><SocialLinks socials={socials} /></div>}
           <a
             href="#top"
             aria-label="Retour en haut de page"

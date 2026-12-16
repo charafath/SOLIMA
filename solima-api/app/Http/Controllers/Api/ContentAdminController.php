@@ -20,6 +20,7 @@ class ContentAdminController extends Controller
             'counters' => DB::table('impact_counters')->orderBy('position')->get(['key', 'label', 'value']),
             'documents' => PublicDocument::orderByDesc('year')->orderByDesc('id')->get(['id', 'title', 'category', 'year', 'file_path']),
             'missions' => Mission::orderByDesc('starts_on')->get(['id', 'title', 'location', 'starts_on', 'status', 'is_public']),
+            'socials' => DB::table('social_links')->get(['network', 'url']),
             'news' => NewsPost::orderByDesc('published_at')->get(['id', 'title', 'category', 'location', 'excerpt', 'cover_image_url', 'is_published', 'published_at']),
         ]);
     }
@@ -31,6 +32,46 @@ class ContentAdminController extends Controller
         abort_if($updated === 0, 404);
 
         return response()->json(['key' => $key, 'value' => $data['value']]);
+    }
+
+    /** Domaines acceptés par réseau : un lien doit mener à la vraie page du réseau. */
+    private const SOCIAL_HOSTS = [
+        'facebook' => ['facebook.com', 'fb.com', 'fb.me'],
+        'instagram' => ['instagram.com'],
+        'youtube' => ['youtube.com', 'youtu.be'],
+        'tiktok' => ['tiktok.com'],
+        'x' => ['x.com', 'twitter.com'],
+    ];
+
+    /** Enregistre (ou retire si vide) le lien d’un réseau social. WhatsApp : numéro international. */
+    public function updateSocial(Request $request, string $network): JsonResponse
+    {
+        abort_unless($network === 'whatsapp' || isset(self::SOCIAL_HOSTS[$network]), 404);
+        $value = trim((string) $request->input('url', ''));
+
+        if ($value === '') {
+            DB::table('social_links')->where('network', $network)->delete();
+            return response()->json(['network' => $network, 'url' => null]);
+        }
+
+        if ($network === 'whatsapp') {
+            $digits = preg_replace('/\D/', '', $value);
+            if (strlen($digits) < 8 || strlen($digits) > 15) {
+                return response()->json(['message' => 'Numéro WhatsApp invalide : indiquez l’indicatif du pays, par exemple +229 01 23 45 67 89.'], 422);
+            }
+            $url = 'https://wa.me/'.$digits;
+        } else {
+            $url = str_starts_with($value, 'http') ? $value : 'https://'.$value;
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            $ok = filter_var($url, FILTER_VALIDATE_URL) && str_starts_with($url, 'https://') && strlen($url) <= 300
+                && collect(self::SOCIAL_HOSTS[$network])->contains(fn ($d) => $host === $d || str_ends_with($host, '.'.$d));
+            if (! $ok) {
+                return response()->json(['message' => 'Lien invalide : copiez l’adresse de la page SOLIMA (elle doit commencer par https://www.'.self::SOCIAL_HOSTS[$network][0].'/…).'], 422);
+            }
+        }
+
+        DB::table('social_links')->updateOrInsert(['network' => $network], ['url' => $url, 'updated_at' => now(), 'created_at' => now()]);
+        return response()->json(['network' => $network, 'url' => $url]);
     }
 
     public function storeDocument(Request $request): JsonResponse

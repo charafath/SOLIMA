@@ -3,6 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, errorMessage, refreshPublicSite } from "@/lib/api";
 import MediaPublishForm from "@/components/MediaPublishForm";
+import { BrandIcon, SOCIAL_BRANDS, type SocialNetwork } from "@/components/BrandLogos";
+
+const NETWORKS: { key: SocialNetwork; hint: string }[] = [
+  { key: "facebook", hint: "https://www.facebook.com/…" },
+  { key: "instagram", hint: "https://www.instagram.com/…" },
+  { key: "whatsapp", hint: "Numéro avec indicatif : +229 01 23 45 67 89" },
+  { key: "youtube", hint: "https://www.youtube.com/@…" },
+  { key: "tiktok", hint: "https://www.tiktok.com/@…" },
+  { key: "x", hint: "https://x.com/…" },
+];
+/** Le lien WhatsApp enregistré (https://wa.me/229…) est réaffiché sous forme de numéro. */
+const toDraft = (network: string, url: string) => (network === "whatsapp" ? url.replace("https://wa.me/", "+") : url);
 
 type News = { id: number; title: string; category: string | null; location: string | null; excerpt: string | null; cover_image_url: string | null; is_published: boolean; published_at: string | null };
 
@@ -11,6 +23,7 @@ type Content = {
   documents: { id: number; title: string; category: string; year: number | null; file_path: string }[];
   missions: { id: number; title: string; location: string; starts_on: string; status: string; is_public: boolean }[];
   news: News[];
+  socials: { network: string; url: string }[];
 };
 
 const card = "mt-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
@@ -28,6 +41,7 @@ function Badge({ on }: { on: boolean }) {
 export default function ContentManager() {
   const [content, setContent] = useState<Content | null>(null);
   const [counterDraft, setCounterDraft] = useState<Record<string, string>>({});
+  const [socialDraft, setSocialDraft] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
@@ -37,6 +51,7 @@ export default function ContentManager() {
       const data = await apiFetch<Content>("/admin/content");
       setContent(data);
       setCounterDraft(Object.fromEntries(data.counters.map((c) => [c.key, String(c.value)])));
+      setSocialDraft(Object.fromEntries((data.socials ?? []).map((x) => [x.network, toDraft(x.network, x.url)])));
     } catch (err) { setMessage({ ok: false, text: errorMessage(err, "Chargement du contenu impossible.") }); }
   }, []);
 
@@ -85,6 +100,24 @@ export default function ContentManager() {
           <label className={`${label} flex-1`}>{c.label}<input type="number" min={0} required value={counterDraft[c.key] ?? ""} onChange={(e) => setCounterDraft({ ...counterDraft, [c.key]: e.target.value })} className={input} /></label>
           <button disabled={busy} className={small}>Enregistrer</button>
         </form>)}
+      </div>
+    </section>
+
+    <section className={card} id="reseaux">
+      <h2 className="text-lg font-extrabold text-[#081226]">Réseaux sociaux</h2>
+      <p className="mt-1 text-sm text-slate-500">Collez l’adresse de chaque page SOLIMA. Les logos apparaissent en bas de toutes les pages et sur la page Contact. Laissez vide et enregistrez pour retirer un réseau.</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        {NETWORKS.map(({ key, hint }) => {
+          const brand = SOCIAL_BRANDS[key];
+          const saved = content?.socials?.some((x) => x.network === key);
+          return <form key={key} data-social={key} onSubmit={(e) => { e.preventDefault(); const v = (socialDraft[key] ?? "").trim(); void run(() => apiFetch(`/admin/content/socials/${key}`, json("PUT", { url: v })), v ? `Lien ${brand.label} enregistré : il apparaît sur le site.` : `${brand.label} retiré du site.`); }} className="flex items-end gap-2">
+            <label className={`${label} flex-1`}>
+              <span className="flex items-center gap-2"><BrandIcon path={brand.path} color={brand.color} className="h-4 w-4" />{brand.label}{saved && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">En ligne</span>}</span>
+              <input type={key === "whatsapp" ? "tel" : "text"} inputMode={key === "whatsapp" ? "tel" : "url"} maxLength={300} value={socialDraft[key] ?? ""} onChange={(e) => setSocialDraft({ ...socialDraft, [key]: e.target.value })} className={input} placeholder={hint} />
+            </label>
+            <button disabled={busy} className={small}>Enregistrer</button>
+          </form>;
+        })}
       </div>
     </section>
 

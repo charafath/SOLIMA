@@ -18,6 +18,11 @@ class PublicContentController extends Controller
         return response()->json($rows)->header('Cache-Control', 'public, max-age=300');
     }
 
+    public function socials(): JsonResponse
+    {
+        return response()->json(DB::table('social_links')->orderBy('id')->get(['network', 'url']))->header('Cache-Control', 'public, max-age=300');
+    }
+
     public function missions(): JsonResponse
     {
         $rows = DB::table('missions')
